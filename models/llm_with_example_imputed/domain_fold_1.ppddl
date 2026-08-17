@@ -1,0 +1,895 @@
+(define (domain surgical_appendectomy)
+  (:requirements :strips :typing :probabilistic-effects)
+
+  (:types
+    age_range - object
+    symptom - object
+    duration_category - object
+    vital_type - object
+    severity - object
+    finding_type - object
+    exam_location - object
+    sign_name - object
+    surgery_type - object
+    timeframe - object
+    test_type - object
+    result_category - object
+    modality - object
+    imaging_finding - object
+    imaging_parameter - object
+    value_category - object
+    diagnosis_type - object
+    risk_category - object
+    condition - object
+    timing - object
+    antibiotic_class - object
+    approach_type - object
+    conversion_reason - object
+    incision_type - object
+    incision_location - object
+    port_size - object
+    port_location - object
+    status_description - object
+    appearance_feature - object
+    dimension - object
+    anatomical_location - object
+    certainty - object
+    perforation_location - object
+    size_category - object
+    contamination_type - object
+    extent - object
+    abscess_location - object
+    adhesion_severity - object
+    adhesion_location - object
+    extent_category - object
+    pathology_type - object
+    hernia_location - object
+    alt_diagnosis_type - object
+    bleeding_source - object
+    bleeding_severity - object
+    bowel_structure - object
+    injury_type - object
+    mobilized_structure - object
+    adhesiolysis_extent - object
+    adhesiolysis_decision - object
+    adhesiolysis_reason - object
+    division_method - object
+    vessel - object
+    vessel_method - object
+    base_method - object
+    transection_method - object
+    stump_treatment_type - object
+    removal_method - object
+    retrieval_technique - object
+    bag_used - object
+    resection_type - object
+    resection_reason - object
+    stapler_type - object
+    stapler_purpose - object
+    anastomosis_type - object
+    anastomosis_technique - object
+    irrigation_solution - object
+    volume_category - object
+    debridement_extent - object
+    hemostasis_method - object
+    drain_type - object
+    drain_location - object
+    closure_technique - object
+    wound_layer - object
+    wound_method - object
+    wound_closure_type - object
+    specimen_destination - object
+    complication_type - object
+    complication_timing - object
+    intervention_type - object
+    outcome_category - object
+  )
+
+  (:predicates
+    ;; Patient & Pre-operative
+    (patient_age ?age - age_range)
+    (presenting_symptom ?symptom - symptom)
+    (symptom_duration ?duration - duration_category)
+    (vital_sign_abnormal ?vital - vital_type ?sev - severity)
+    (physical_exam_finding ?finding - finding_type ?loc - exam_location)
+    (diagnostic_sign_present ?sign - sign_name)
+    (prior_surgery ?stype - surgery_type ?tf - timeframe)
+
+    ;; Diagnostic Workup
+    (lab_result ?test - test_type ?result - result_category)
+    (imaging_performed ?mod - modality ?finding - imaging_finding)
+    (imaging_measurement ?param - imaging_parameter ?val - value_category)
+
+    ;; Pre-operative Assessment
+    (diagnosis ?dtype - diagnosis_type)
+    (postop_diagnosis ?dtype - diagnosis_type)
+    (risk_assessment ?risk - risk_category)
+    (comorbidity_present ?cond - condition)
+    (antibiotic_administered ?t - timing ?ac - antibiotic_class)
+
+    ;; Operative Details
+    (surgical_approach ?app - approach_type)
+    (conversion_occurred ?reason - conversion_reason)
+    (incision_made ?itype - incision_type ?iloc - incision_location)
+    (port_placement ?psize - port_size ?ploc - port_location)
+
+    ;; Intraoperative Findings
+    (appendix_status ?status - status_description)
+    (appendix_appearance ?feature - appearance_feature)
+    (appendix_measurement ?dim - dimension ?val - value_category)
+    (appendix_position ?aloc - anatomical_location)
+    (appendix_location_confirmed ?loc - anatomical_location ?cert - certainty)
+    (perforation_detected ?ploc - perforation_location ?scat - size_category)
+    (contamination_present ?ctype - contamination_type ?ext - extent)
+    (abscess_identified ?aloc - abscess_location ?scat - size_category)
+    (adhesions_encountered ?asev - adhesion_severity ?aloc - adhesion_location)
+    (inflammation_extent ?ecat - extent_category)
+    (associated_pathology ?ptype - pathology_type)
+    (internal_hernia_found ?hloc - hernia_location)
+    (alternative_diagnosis_considered ?dtype - alt_diagnosis_type)
+    (bleeding_occurred ?src - bleeding_source ?bsev - bleeding_severity)
+    (bowel_injury ?struct - bowel_structure ?itype - injury_type)
+
+    ;; Operative Actions
+    (structure_mobilized ?struct - mobilized_structure)
+    (adhesiolysis_performed ?ext - adhesiolysis_extent)
+    (adhesiolysis_decision ?dec - adhesiolysis_decision ?reason - adhesiolysis_reason)
+    (mesoappendix_divided ?method - division_method)
+    (vessel_controlled ?v - vessel ?method - vessel_method)
+    (appendix_base_secured ?method - base_method)
+    (appendix_transected ?method - transection_method)
+    (stump_treatment ?ttype - stump_treatment_type)
+    (appendix_removed ?method - removal_method)
+    (specimen_retrieval ?tech - retrieval_technique ?bag - bag_used)
+    (extended_resection_performed ?rtype - resection_type ?reason - resection_reason)
+    (stapler_used ?stype - stapler_type ?purpose - stapler_purpose)
+    (anastomosis_created ?atype - anastomosis_type ?tech - anastomosis_technique)
+    (irrigation_performed ?sol - irrigation_solution ?vol - volume_category)
+    (debridement_performed ?ext - debridement_extent)
+    (hemostasis_achieved ?method - hemostasis_method)
+    (drain_placed ?dtype - drain_type ?dloc - drain_location)
+
+    ;; Closure
+    (fascial_closure ?tech - closure_technique)
+    (wound_closure ?layer - wound_layer ?method - wound_method)
+    (wound_management ?ctype - wound_closure_type)
+    (specimen_sent ?dest - specimen_destination)
+
+    ;; Post-operative
+    (postop_complication ?ctype - complication_type ?ctiming - complication_timing)
+    (postop_intervention_required ?itype - intervention_type)
+    (discharge_outcome ?ocat - outcome_category)
+
+    ;; Control predicates
+    (done_antibiotic_administered)
+    (done_conversion_occurred)
+    (done_incision_made)
+    (done_port_placement)
+    (done_structure_mobilized)
+    (done_adhesiolysis_performed)
+    (done_adhesiolysis_decision)
+    (done_mesoappendix_divided)
+    (done_vessel_controlled)
+    (done_appendix_base_secured)
+    (done_appendix_transected)
+    (done_stump_treatment)
+    (done_appendix_removed)
+    (done_specimen_retrieval)
+    (done_extended_resection_performed)
+    (done_stapler_used)
+    (done_anastomosis_created)
+    (done_irrigation_performed)
+    (done_debridement_performed)
+    (done_hemostasis_achieved)
+    (done_drain_placed)
+    (done_fascial_closure)
+    (done_wound_closure)
+    (done_wound_management)
+    (done_specimen_sent)
+    (done_postop_intervention_required)
+  )
+
+  ;; ─────────────────────────────────────────────
+  ;; ACTION: antibiotic_administered
+  ;; ─────────────────────────────────────────────
+  (:action antibiotic_administered
+    :parameters (?t - timing ?ac - antibiotic_class)
+    :precondition (and
+      (diagnosis ?d - diagnosis_type)
+    )
+    :effect (probabilistic
+      0.85 (and
+        (done_antibiotic_administered)
+        (antibiotic_administered ?t ?ac)
+      )
+      0.15 (and
+        (done_antibiotic_administered)
+        (antibiotic_administered ?t ?ac)
+        (vital_sign_abnormal temperature mild)
+      )
+    )
+  )
+
+  ;; ─────────────────────────────────────────────
+  ;; ACTION: conversion_occurred
+  ;; ─────────────────────────────────────────────
+  (:action conversion_occurred
+    :parameters (?reason - conversion_reason)
+    :precondition (and
+      (surgical_approach laparoscopic)
+    )
+    :effect (probabilistic
+      0.70 (and
+        (done_conversion_occurred)
+        (conversion_occurred ?reason)
+        (surgical_approach open)
+      )
+      0.30 (and
+        (done_conversion_occurred)
+        (conversion_occurred ?reason)
+        (surgical_approach converted)
+        (bleeding_occurred diffuse moderate)
+      )
+    )
+  )
+
+  ;; ─────────────────────────────────────────────
+  ;; ACTION: incision_made
+  ;; ─────────────────────────────────────────────
+  (:action incision_made
+    :parameters (?itype - incision_type ?iloc - incision_location)
+    :precondition (and
+      (risk_assessment ?risk - risk_category)
+    )
+    :effect (probabilistic
+      0.90 (and
+        (done_incision_made)
+        (incision_made ?itype ?iloc)
+        (surgical_approach laparoscopic)
+      )
+      0.08 (and
+        (done_incision_made)
+        (incision_made ?itype ?iloc)
+        (surgical_approach open)
+      )
+      0.02 (and
+        (done_incision_made)
+        (incision_made ?itype ?iloc)
+        (surgical_approach open)
+        (bleeding_occurred diffuse minimal)
+      )
+    )
+  )
+
+  ;; ─────────────────────────────────────────────
+  ;; ACTION: port_placement
+  ;; ─────────────────────────────────────────────
+  (:action port_placement
+    :parameters (?psize - port_size ?ploc - port_location)
+    :precondition (and
+      (incision_made ?itype - incision_type ?iloc - incision_location)
+    )
+    :effect (probabilistic
+      0.88 (and
+        (done_port_placement)
+        (port_placement ?psize ?ploc)
+      )
+      0.07 (and
+        (done_port_placement)
+        (port_placement ?psize ?ploc)
+        (adhesions_encountered mild bowel)
+      )
+      0.05 (and
+        (done_port_placement)
+        (port_placement ?psize ?ploc)
+        (bleeding_occurred vessel_tear minimal)
+      )
+    )
+  )
+
+  ;; ─────────────────────────────────────────────
+  ;; ACTION: structure_mobilized
+  ;; ─────────────────────────────────────────────
+  (:action structure_mobilized
+    :parameters (?struct - mobilized_structure)
+    :precondition (and
+      (port_placement ?psize - port_size ?ploc - port_location)
+    )
+    :effect (probabilistic
+      0.80 (and
+        (done_structure_mobilized)
+        (structure_mobilized ?struct)
+        (appendix_location_confirmed retrocecal confirmed)
+      )
+      0.10 (and
+        (done_structure_mobilized)
+        (structure_mobilized ?struct)
+        (appendix_location_confirmed pelvic confirmed)
+      )
+      0.07 (and
+        (done_structure_mobilized)
+        (structure_mobilized ?struct)
+        (appendix_location_confirmed retrocecal presumed)
+        (adhesions_encountered mild omental)
+      )
+      0.03 (and
+        (done_structure_mobilized)
+        (structure_mobilized ?struct)
+        (appendix_location_confirmed subcecal unable_to_determine)
+        (adhesions_encountered dense bowel)
+      )
+    )
+  )
+
+  ;; ─────────────────────────────────────────────
+  ;; ACTION: adhesiolysis_performed
+  ;; ─────────────────────────────────────────────
+  (:action adhesiolysis_performed
+    :parameters (?ext - adhesiolysis_extent)
+    :precondition (and
+      (adhesions_encountered ?asev - adhesion_severity ?aloc - adhesion_location)
+    )
+    :effect (probabilistic
+      0.75 (and
+        (done_adhesiolysis_performed)
+        (adhesiolysis_performed ?ext)
+      )
+      0.15 (and
+        (done_adhesiolysis_performed)
+        (adhesiolysis_performed ?ext)
+        (bleeding_occurred diffuse minimal)
+      )
+      0.07 (and
+        (done_adhesiolysis_performed)
+        (adhesiolysis_performed ?ext)
+        (bowel_injury small_bowel serosal_tear)
+      )
+      0.03 (and
+        (done_adhesiolysis_performed)
+        (adhesiolysis_performed ?ext)
+        (bowel_injury cecum enterotomy)
+      )
+    )
+  )
+
+  ;; ─────────────────────────────────────────────
+  ;; ACTION: adhesiolysis_decision
+  ;; ─────────────────────────────────────────────
+  (:action adhesiolysis_decision
+    :parameters (?dec - adhesiolysis_decision ?reason - adhesiolysis_reason)
+    :precondition (and
+      (structure_mobilized ?struct - mobilized_structure)
+    )
+    :effect (probabilistic
+      0.70 (and
+        (done_adhesiolysis_decision)
+        (adhesiolysis_decision ?dec ?reason)
+      )
+      0.20 (and
+        (done_adhesiolysis_decision)
+        (adhesiolysis_decision ?dec ?reason)
+        (adhesions_encountered moderate bowel)
+      )
+      0.10 (and
+        (done_adhesiolysis_decision)
+        (adhesiolysis_decision ?dec ?reason)
+        (adhesions_encountered dense generalized)
+      )
+    )
+  )
+
+  ;; ─────────────────────────────────────────────
+  ;; ACTION: mesoappendix_divided
+  ;; ─────────────────────────────────────────────
+  (:action mesoappendix_divided
+    :parameters (?method - division_method)
+    :precondition (and
+      (structure_mobilized appendix)
+    )
+    :effect (probabilistic
+      0.85 (and
+        (done_mesoappendix_divided)
+        (mesoappendix_divided ?method)
+        (vessel_controlled appendiceal_artery clips)
+      )
+      0.10 (and
+        (done_mesoappendix_divided)
+        (mesoappendix_divided ?method)
+        (vessel_controlled appendiceal_artery cautery)
+        (bleeding_occurred mesoappendix minimal)
+      )
+      0.05 (and
+        (done_mesoappendix_divided)
+        (mesoappendix_divided ?method)
+        (vessel_controlled appendiceal_artery ligatures)
+        (bleeding_occurred appendiceal_artery moderate)
+      )
+    )
+  )
+
+  ;; ─────────────────────────────────────────────
+  ;; ACTION: vessel_controlled
+  ;; ─────────────────────────────────────────────
+  (:action vessel_controlled
+    :parameters (?v - vessel ?method - vessel_method)
+    :precondition (and
+      (mesoappendix_divided ?dm - division_method)
+    )
+    :effect (probabilistic
+      0.88 (and
+        (done_vessel_controlled)
+        (vessel_controlled ?v ?method)
+        (hemostasis_achieved cautery)
+      )
+      0.08 (and
+        (done_vessel_controlled)
+        (vessel_controlled ?v ?method)
+        (bleeding_occurred appendiceal_artery minimal)
+      )
+      0.04 (and
+        (done_vessel_controlled)
+        (vessel_controlled ?v ?method)
+        (bleeding_occurred appendiceal_artery moderate)
+        (hemostasis_achieved clips)
+      )
+    )
+  )
+
+  ;; ─────────────────────────────────────────────
+  ;; ACTION: appendix_base_secured
+  ;; ─────────────────────────────────────────────
+  (:action appendix_base_secured
+    :parameters (?method - base_method)
+    :precondition (and
+      (vessel_controlled ?v - vessel ?vm - vessel_method)
+    )
+    :effect (probabilistic
+      0.85 (and
+        (done_appendix_base_secured)
+        (appendix_base_secured ?method)
+      )
+      0.10 (and
+        (done_appendix_base_secured)
+        (appendix_base_secured ?method)
+        (contamination_present purulent localized)
+      )
+      0.05 (and
+        (done_appendix_base_secured)
+        (appendix_base_secured ?method)
+        (perforation_detected base small)
+        (contamination_present purulent localized)
+      )
+    )
+  )
+
+  ;; ─────────────────────────────────────────────
+  ;; ACTION: appendix_transected
+  ;; ─────────────────────────────────────────────
+  (:action appendix_transected
+    :parameters (?method - transection_method)
+    :precondition (and
+      (appendix_base_secured ?bm - base_method)
+    )
+    :effect (probabilistic
+      0.88 (and
+        (done_appendix_transected)
+        (appendix_transected ?method)
+        (postop_diagnosis acute_appendicitis)
+      )
+      0.07 (and
+        (done_appendix_transected)
+        (appendix_transected ?method)
+        (postop_diagnosis gangrenous_appendicitis)
+        (contamination_present purulent localized)
+      )
+      0.05 (and
+        (done_appendix_transected)
+        (appendix_transected ?method)
+        (postop_diagnosis perforated_appendicitis)
+        (perforation_detected body moderate)
+        (contamination_present fecal diffuse)
+      )
+    )
+  )
+
+  ;; ─────────────────────────────────────────────
+  ;; ACTION: stump_treatment
+  ;; ─────────────────────────────────────────────
+  (:action stump_treatment
+    :parameters (?ttype - stump_treatment_type)
+    :precondition (and
+      (appendix_transected ?tm - transection_method)
+    )
+    :effect (probabilistic
+      0.90 (and
+        (done_stump_treatment)
+        (stump_treatment ?ttype)
+      )
+      0.10 (and
+        (done_stump_treatment)
+        (stump_treatment ?ttype)
+        (contamination_present serous localized)
+      )
+    )
+  )
+
+  ;; ─────────────────────────────────────────────
+  ;; ACTION: appendix_removed
+  ;; ─────────────────────────────────────────────
+  (:action appendix_removed
+    :parameters (?method - removal_method)
+    :precondition (and
+      (appendix_transected ?tm - transection_method)
+      (stump_treatment ?ttype - stump_treatment_type)
+    )
+    :effect (probabilistic
+      0.90 (and
+        (done_appendix_removed)
+        (appendix_removed ?method)
+      )
+      0.07 (and
+        (done_appendix_removed)
+        (appendix_removed ?method)
+        (contamination_present purulent localized)
+      )
+      0.03 (and
+        (done_appendix_removed)
+        (appendix_removed ?method)
+        (bleeding_occurred diffuse minimal)
+      )
+    )
+  )
+
+  ;; ─────────────────────────────────────────────
+  ;; ACTION: specimen_retrieval
+  ;; ─────────────────────────────────────────────
+  (:action specimen_retrieval
+    :parameters (?tech - retrieval_technique ?bag - bag_used)
+    :precondition (and
+      (appendix_removed ?rm - removal_method)
+    )
+    :effect (probabilistic
+      0.92 (and
+        (done_specimen_retrieval)
+        (specimen_retrieval ?tech ?bag)
+      )
+      0.05 (and
+        (done_specimen_retrieval)
+        (specimen_retrieval ?tech ?bag)
+        (wound_management primary)
+      )
+      0.03 (and
+        (done_specimen_retrieval)
+        (specimen_retrieval ?tech ?bag)
+        (contamination_present purulent localized)
+      )
+    )
+  )
+
+  ;; ─────────────────────────────────────────────
+  ;; ACTION: extended_resection_performed
+  ;; ─────────────────────────────────────────────
+  (:action extended_resection_performed
+    :parameters (?rtype - resection_type ?reason - resection_reason)
+    :precondition (and
+      (appendix_base_secured ?bm - base_method)
+    )
+    :effect (probabilistic
+      0.70 (and
+        (done_extended_resection_performed)
+        (extended_resection_performed ?rtype ?reason)
+        (postop_diagnosis perforated_appendicitis)
+      )
+      0.20 (and
+        (done_extended_resection_performed)
+        (extended_resection_performed ?rtype ?reason)
+        (postop_diagnosis appendiceal_abscess)
+        (drain_placed Jackson-Pratt RLQ)
+      )
+      0.10 (and
+        (done_extended_resection_performed)
+        (extended_resection_performed ?rtype ?reason)
+        (alternative_diagnosis_considered neoplasm)
+        (postop_diagnosis perforated_appendicitis)
+      )
+    )
+  )
+
+  ;; ─────────────────────────────────────────────
+  ;; ACTION: stapler_used
+  ;; ─────────────────────────────────────────────
+  (:action stapler_used
+    :parameters (?stype - stapler_type ?purpose - stapler_purpose)
+    :precondition (and
+      (surgical_approach ?app - approach_type)
+    )
+    :effect (probabilistic
+      0.88 (and
+        (done_stapler_used)
+        (stapler_used ?stype ?purpose)
+      )
+      0.08 (and
+        (done_stapler_used)
+        (stapler_used ?stype ?purpose)
+        (bleeding_occurred mesoappendix minimal)
+      )
+      0.04 (and
+        (done_stapler_used)
+        (stapler_used ?stype ?purpose)
+        (bowel_injury cecum serosal_tear)
+      )
+    )
+  )
+
+  ;; ─────────────────────────────────────────────
+  ;; ACTION: anastomosis_created
+  ;; ─────────────────────────────────────────────
+  (:action anastomosis_created
+    :parameters (?atype - anastomosis_type ?tech - anastomosis_technique)
+    :precondition (and
+      (extended_resection_performed ?rtype - resection_type ?reason - resection_reason)
+    )
+    :effect (probabilistic
+      0.80 (and
+        (done_anastomosis_created)
+        (anastomosis_created ?atype ?tech)
+      )
+      0.12 (and
+        (done_anastomosis_created)
+        (anastomosis_created ?atype ?tech)
+        (drain_placed Jackson-Pratt pelvis)
+      )
+      0.08 (and
+        (done_anastomosis_created)
+        (anastomosis_created ?atype ?tech)
+        (bleeding_occurred diffuse minimal)
+        (drain_placed Blake RLQ)
+      )
+    )
+  )
+
+  ;; ─────────────────────────────────────────────
+  ;; ACTION: irrigation_performed
+  ;; ─────────────────────────────────────────────
+  (:action irrigation_performed
+    :parameters (?sol - irrigation_solution ?vol - volume_category)
+    :precondition (and
+      (appendix_removed ?rm - removal_method)
+    )
+    :effect (probabilistic
+      0.85 (and
+        (done_irrigation_performed)
+        (irrigation_performed ?sol ?vol)
+      )
+      0.10 (and
+        (done_irrigation_performed)
+        (irrigation_performed ?sol ?vol)
+        (contamination_present serous localized)
+      )
+      0.05 (and
+        (done_irrigation_performed)
+        (irrigation_performed ?sol ?vol)
+        (contamination_present purulent diffuse)
+        (drain_placed Jackson-Pratt pelvis)
+      )
+    )
+  )
+
+  ;; ─────────────────────────────────────────────
+  ;; ACTION: debridement_performed
+  ;; ─────────────────────────────────────────────
+  (:action debridement_performed
+    :parameters (?ext - debridement_extent)
+    :precondition (and
+      (contamination_present ?ctype - contamination_type ?cext - extent)
+    )
+    :effect (probabilistic
+      0.80 (and
+        (done_debridement_performed)
+        (debridement_performed ?ext)
+      )
+      0.12 (and
+        (done_debridement_performed)
+        (debridement_performed ?ext)
+        (drain_placed Jackson-Pratt RLQ)
+      )
+      0.08 (and
+        (done_debridement_performed)
+        (debridement_performed ?ext)
+        (drain_placed Penrose pelvis)
+        (inflammation_extent diffuse_peritonitis)
+      )
+    )
+  )
+
+  ;; ─────────────────────────────────────────────
+  ;; ACTION: hemostasis_achieved
+  ;; ─────────────────────────────────────────────
+  (:action hemostasis_achieved
+    :parameters (?method - hemostasis_method)
+    :precondition (and
+      (appendix_removed ?rm - removal_method)
+    )
+    :effect (probabilistic
+      0.90 (and
+        (done_hemostasis_achieved)
+        (hemostasis_achieved ?method)
+      )
+      0.07 (and
+        (done_hemostasis_achieved)
+        (hemostasis_achieved ?method)
+        (bleeding_occurred diffuse minimal)
+      )
+      0.03 (and
+        (done_hemostasis_achieved)
+        (hemostasis_achieved ?method)
+        (bleeding_occurred appendiceal_artery moderate)
+        (postop_complication bleeding early)
+      )
+    )
+  )
+
+  ;; ─────────────────────────────────────────────
+  ;; ACTION: drain_placed
+  ;; ─────────────────────────────────────────────
+  (:action drain_placed
+    :parameters (?dtype - drain_type ?dloc - drain_location)
+    :precondition (and
+      (irrigation_performed ?sol - irrigation_solution ?vol - volume_category)
+    )
+    :effect (probabilistic
+      0.85 (and
+        (done_drain_placed)
+        (drain_placed ?dtype ?dloc)
+      )
+      0.10 (and
+        (done_drain_placed)
+        (drain_placed ?dtype ?dloc)
+        (postop_complication infection early)
+      )
+      0.05 (and
+        (done_drain_placed)
+        (drain_placed ?dtype ?dloc)
+        (postop_complication abscess late)
+      )
+    )
+  )
+
+  ;; ─────────────────────────────────────────────
+  ;; ACTION: fascial_closure
+  ;; ─────────────────────────────────────────────
+  (:action fascial_closure
+    :parameters (?tech - closure_technique)
+    :precondition (and
+      (hemostasis_achieved ?hm - hemostasis_method)
+    )
+    :effect (probabilistic
+      0.92 (and
+        (done_fascial_closure)
+        (fascial_closure ?tech)
+      )
+      0.05 (and
+        (done_fascial_closure)
+        (fascial_closure ?tech)
+        (postop_complication wound_dehiscence late)
+      )
+      0.03 (and
+        (done_fascial_closure)
+        (fascial_closure ?tech)
+        (postop_complication infection early)
+      )
+    )
+  )
+
+  ;; ─────────────────────────────────────────────
+  ;; ACTION: wound_closure
+  ;; ─────────────────────────────────────────────
+  (:action wound_closure
+    :parameters (?layer - wound_layer ?method - wound_method)
+    :precondition (and
+      (fascial_closure ?tech - closure_technique)
+    )
+    :effect (probabilistic
+      0.90 (and
+        (done_wound_closure)
+        (wound_closure ?layer ?method)
+      )
+      0.07 (and
+        (done_wound_closure)
+        (wound_closure ?layer ?method)
+        (postop_complication infection early)
+      )
+      0.03 (and
+        (done_wound_closure)
+        (wound_closure ?layer ?method)
+        (postop_complication wound_dehiscence late)
+      )
+    )
+  )
+
+  ;; ─────────────────────────────────────────────
+  ;; ACTION: wound_management
+  ;; ─────────────────────────────────────────────
+  (:action wound_management
+    :parameters (?ctype - wound_closure_type)
+    :precondition (and
+      (wound_closure ?layer - wound_layer ?method - wound_method)
+    )
+    :effect (probabilistic
+      0.88 (and
+        (done_wound_management)
+        (wound_management ?ctype)
+        (discharge_outcome routine)
+      )
+      0.08 (and
+        (done_wound_management)
+        (wound_management ?ctype)
+        (discharge_outcome delayed)
+        (postop_complication infection early)
+      )
+      0.04 (and
+        (done_wound_management)
+        (wound_management ?ctype)
+        (discharge_outcome readmission)
+        (postop_complication wound_dehiscence late)
+      )
+    )
+  )
+
+  ;; ─────────────────────────────────────────────
+  ;; ACTION: specimen_sent
+  ;; ─────────────────────────────────────────────
+  (:action specimen_sent
+    :parameters (?dest - specimen_destination)
+    :precondition (and
+      (specimen_retrieval ?tech - retrieval_technique ?bag - bag_used)
+    )
+    :effect (probabilistic
+      0.90 (and
+        (done_specimen_sent)
+        (specimen_sent ?dest)
+        (postop_diagnosis acute_appendicitis)
+      )
+      0.06 (and
+        (done_specimen_sent)
+        (specimen_sent ?dest)
+        (postop_diagnosis gangrenous_appendicitis)
+      )
+      0.04 (and
+        (done_specimen_sent)
+        (specimen_sent ?dest)
+        (postop_diagnosis perforated_appendicitis)
+        (alternative_diagnosis_considered neoplasm)
+      )
+    )
+  )
+
+  ;; ─────────────────────────────────────────────
+  ;; ACTION: postop_intervention_required
+  ;; ─────────────────────────────────────────────
+  (:action postop_intervention_required
+    :parameters (?itype - intervention_type)
+    :precondition (and
+      (postop_complication ?ctype - complication_type ?ctiming - complication_timing)
+    )
+    :effect (probabilistic
+      0.70 (and
+        (done_postop_intervention_required)
+        (postop_intervention_required ?itype)
+        (discharge_outcome delayed)
+      )
+      0.20 (and
+        (done_postop_intervention_required)
+        (postop_intervention_required ?itype)
+        (discharge_outcome readmission)
+        (postop_complication abscess late)
+      )
+      0.10 (and
+        (done_postop_intervention_required)
+        (postop_intervention_required ?itype)
+        (discharge_outcome transfer)
+        (postop_complication bleeding immediate)
+      )
+    )
+  )
+)

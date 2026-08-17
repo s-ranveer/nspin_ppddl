@@ -1,0 +1,2940 @@
+(define (domain dfg_domain)
+  (:requirements :strips :typing :probabilistic-effects :conditional-effects :equality :disjunctive-preconditions :negative-preconditions)
+  (:constants
+    abdomen abdominal abdominal_pain abscess abscess_cavity abscess_formation acute acute_appendicitis - object
+    adenopathy adherent adhesions adhesive_band adolescent adrenal_vein adult after - object
+    anastomosis anorexia anterior_abdominal_wall antibiotic_solution antibiotics_extended appendectomy appendiceal_abscess appendiceal_artery - object
+    appendiceal_base_division appendiceal_transection appendicitis_confirmed appendix appendix_base appendix_base_division appendix_base_secured appendix_base_securing - object
+    appendix_diameter appendix_division appendix_removal appendix_resection appendix_transected appendix_transection asa_i asa_ii - object
+    asa_iii asa_iv ascending_colon bag base base_control base_diameter base_division - object
+    base_securing before biopsy bladder_fold blake bleeding blood_pressure blunt - object
+    body both bowel bowel_division bowel_loop bowel_resection bridging_vein broad_spectrum - object
+    caused_by cautery cecum cholangiogram chronic chronicity circular clamp - object
+    clamps clips closure colocolic colon combined complicated_appendicitis confirmed - object
+    converted copious covered_fibrin crossing_vessel crp ct curvilinear cyst - object
+    cystic_artery cystic_duct decreased deep deferred delayed delayed_primary dense - object
+    diabetes diameter diffuse diffuse_peritonitis direct dissection distended diverticula - object
+    drainage duodenum during early eczematous edematous elderly electrocautery - object
+    electrocautery_burn elevated end_to_end endo_loops endo_stapler endobag endocatch endoloop - object
+    endoloops endoscope endoscopic energy_device enlarged enlarged_incision enterotomy epigastric - object
+    epigastrium equipment_failure erythematous ethicon_stapler_site extensive extensive_inflammation fascia fascial - object
+    fascial_edge fecal fecalith feeding_vessels fever fibrotic firm fistula_tract - object
+    fluid_collection foam_base foreign_bodies_in_cecum friable gallbladder gangrenous gangrenous_appendicitis generalized - object
+    gia glue guarding hand_sewn heart_rate hemostat hydrocelectomy icu_admission - object
+    ileal_cecectomy ileocolic ileoileal ileus immediate immunosuppression inconclusive infection - object
+    inflamed inflammatory_mass infraclavicular infraumbilical injected inspection intact interloop - object
+    intraoperative intussusception inversion irregular_common_bile_duct ischemia jackson_pratt kocher_clamp lanz - object
+    laparoscopic laparoscopy laparotomy large late left left_anterolateral_chest left_renal_vein - object
+    left_upper_quadrant length ligasure ligature ligatures limited linear_cutter liver - object
+    llq localized longitudinal lower_abdomen lower_midline lower_quadrants luq markedly_enlarged - object
+    markedly_increased mass mcburney mcburney_point meckel_diverticulum mesenteric mesenteric_lymphadenopathy mesentery - object
+    mesentery_arcade_vessels mesoappendix mesoappendix_divided mesoappendix_division mesoappendix_vessels metal_magnets microbiology midline - object
+    midline_fascia midline_lower_abdominal mild mildly_increased minimal moderate mri multiple - object
+    nausea necrotic negative_pressure neoplasm neoplasm_concern neutrophils no none - object
+    none_required nonperforated normal normal_liver normal_ovarian_structures normal_spleen not_affecting_procedure not_ruptured - object
+    obesity oblique obturator omental omental_pathology omental_removal omental_vessels omentum - object
+    open other_pathology ovarian_pathology ovarian_tissue ovary packed_open packing paraduodenal - object
+    partial partial_cecectomy partial_colectomy pathology pediatric pelvic pelvis penrose - object
+    perforated perforated_appendicitis perforation performed periappendiceal peritoneal_cavity peritoneum periumbilical - object
+    phlegmon phlegmonous poor_visualization port portoenterostomy postileal postoperative pregnancy - object
+    preileal preoperative pressure presumed primary prolonged psoas purpose - object
+    purpose_unknown purse_string purulent readmission rebound rebound_tenderness recent regional - object
+    remote removal reoperation resection respiratory_rate retrocecal retroperitoneal retroperitoneal_tissue - object
+    right right_colon right_hemicolectomy right_hepatic_lobe right_kidney right_suprarenal_mass right_supraumbilical rigidity - object
+    risk_benefit rlq robotic routine roux_en_y rovsing ruq s_curve - object
+    saline scalpel scarred scissors semicircular separation serosal_tear serous - object
+    severe short side_to_side significant skin small small_bowel specific_organism_targeted - object
+    stable_line standard staple_line staple_the_base stapled stapler staples stapling_device - object
+    steri_strips subacute subcecal subcutaneous subcutaneous_tissues subhepatic subumbilical suction - object
+    suprapubic supraumbilical suture ta temperature tenderness thermal_injury through_port - object
+    tip transfer transmesenteric transverse transverse_colon trocar tumor ultrasonic - object
+    ultrasound umbilical umbilical_fascia umbilical_stalk umbilical_vein umbilicus unable_to_determine unable_to_isolate_appendix - object
+    unable_to_place_port unknown unknown_location unknown_method unknown_port_size unknown_purpose unknown_size_category unknown_solution - object
+    unknown_stapler_type unknown_treatment_type unknown_type unspecified urachal_cord urachal_cyst urinalysis v_10_12 - object
+    v_10_12_Versiport v_10mm v_12mm v_2cm v_3mm v_5mm v_8_French v_8mm - object
+    v__unknown_destination_ v__unknown_drain_type_ v__unknown_extent_ v__unknown_location_ v__unknown_location_1_ v__unknown_location_2_ v__unknown_location_3_ v__unknown_location_4_ - object
+    v__unknown_location_5_ v__unknown_method_ v__unknown_method_1_ v__unknown_port_size_ v__unknown_purpose_ v__unknown_reason_ v__unknown_severity_ v__unknown_size_category_ - object
+    v__unknown_solution_ v__unknown_stapler_type_ v__unknown_treatment_type_ v__unknown_vessel_ v__unknown_volume_category_ vascular_endo_stapler vertical vessel_tear - object
+    vessiloops viscera volvulus vomiting wall_thickness wbc wound wound_dehiscence - object
+    wound_protector x_ray yes - object
+  )
+  (:predicates
+    (finished)
+    (anatomical_location ?obs_anatomical_location)
+    (approach_type ?obs_approach_type)
+    (certainty ?obs_certainty)
+    (complication_type ?obs_complication_type)
+    (contamination_type ?obs_contamination_type)
+    (diagnosis_type ?obs_diagnosis_type)
+    (dimension ?obs_dimension)
+    (duration_category ?obs_duration_category)
+    (extent ?obs_extent)
+    (extent_category ?obs_extent_category)
+    (feature ?obs_feature)
+    (finding ?obs_finding)
+    (finding_type ?obs_finding_type)
+    (injury_type ?obs_injury_type)
+    (location ?obs_location)
+    (modality ?obs_modality)
+    (outcome_category ?obs_outcome_category)
+    (pathology_type ?obs_pathology_type)
+    (severity ?obs_severity)
+    (size_category ?obs_size_category)
+    (source ?obs_source)
+    (status_description ?obs_status_description)
+    (structure ?obs_structure)
+    (surgery_type ?obs_surgery_type)
+    (timeframe ?obs_timeframe)
+    (timing ?obs_timing)
+    (value_category ?obs_value_category)
+    (volume_category ?obs_volume_category)
+    (done_adhesiolysis_performed)
+    (done_antibiotic_administered)
+    (done_appendix_base_secured)
+    (done_appendix_removed)
+    (done_appendix_transected)
+    (done_debridement_performed)
+    (done_fascial_closure)
+    (done_hemostasis_achieved)
+    (done_incision_made)
+    (done_irrigation_performed)
+    (done_mesoappendix_divided)
+    (done_port_placement)
+    (done_specimen_retrieval)
+    (done_specimen_sent)
+    (done_structure_mobilized)
+    (done_stump_treatment)
+    (done_vessel_controlled)
+    (done_wound_closure)
+  
+    (done_anastomosis_created)
+    (done_extended_resection_performed)
+    (done_stapler_used)
+    (done_wound_management)
+  )
+  (:action adhesiolysis_performed
+    :parameters (?extent ?obs_approach_type ?obs_location ?obs_severity)
+    :precondition
+  (and
+    done_incision_made
+    (or
+      done_port_placement
+      done_structure_mobilized
+    )
+  )
+    :effect
+      (and
+        (when (= ?extent extensive)
+          (probabilistic
+            0.692308 (and (done_adhesiolysis_performed))
+            0.051282 (and (done_adhesiolysis_performed) (anatomical_location retrocecal) (pathology_type fecalith))
+            0.051282 (and (done_adhesiolysis_performed) (anatomical_location retrocecal) (status_description inflamed) (status_description nonperforated))
+            0.051282 (and (done_adhesiolysis_performed) (contamination_type purulent) (extent diffuse) (extent localized) (feature necrotic) (feature purulent) (location tip) (size_category v__unknown_size_category_) (status_description inflamed))
+            0.051282 (and (done_adhesiolysis_performed) (injury_type enterotomy) (structure small_bowel))
+            0.051282 (and (done_adhesiolysis_performed) (location tip) (size_category small) (status_description perforated))
+            0.051282 (and (done_adhesiolysis_performed) (location tip) (size_category v__unknown_size_category_) (status_description necrotic) (status_description perforated))
+          )
+        )
+        (when (= ?extent limited)
+          (probabilistic
+            0.453237 (and (done_adhesiolysis_performed))
+            0.021583 (and (done_adhesiolysis_performed) (contamination_type serous) (extent localized) (feature edematous) (feature friable) (status_description inflamed))
+            0.021583 (and (done_adhesiolysis_performed) (feature edematous) (feature erythematous) (feature friable) (status_description inflamed))
+            0.014388 (and (done_adhesiolysis_performed) (anatomical_location retrocecal) (location pelvic) (severity dense))
+            0.014388 (and (done_adhesiolysis_performed) (certainty confirmed) (location pelvic) (severity dense))
+            0.014388 (and (done_adhesiolysis_performed) (contamination_type fecal) (extent localized) (location body) (size_category small) (status_description perforated))
+            0.014388 (and (done_adhesiolysis_performed) (contamination_type purulent) (extent diffuse))
+            0.014388 (and (done_adhesiolysis_performed) (contamination_type purulent) (extent diffuse) (location tip) (size_category large) (status_description perforated))
+            0.014388 (and (done_adhesiolysis_performed) (contamination_type purulent) (extent localized) (location pelvic) (location tip) (severity mild) (size_category small))
+            0.014388 (and (done_adhesiolysis_performed) (contamination_type purulent) (extent localized) (location periappendiceal) (size_category small))
+            0.014388 (and (done_adhesiolysis_performed) (contamination_type serous) (extent localized) (feature distended) (feature edematous) (feature friable) (feature inflamed) (status_description inflamed))
+            0.014388 (and (done_adhesiolysis_performed) (contamination_type serous) (extent localized) (feature edematous) (feature erythematous) (feature friable) (status_description inflamed))
+            0.014388 (and (done_adhesiolysis_performed) (contamination_type serous) (extent localized) (feature edematous) (feature friable) (feature inflamed) (status_description inflamed))
+            0.014388 (and (done_adhesiolysis_performed) (contamination_type serous) (extent localized) (location pelvic) (severity mild))
+            0.014388 (and (done_adhesiolysis_performed) (feature distended) (feature edematous) (feature friable) (status_description inflamed))
+            0.014388 (and (done_adhesiolysis_performed) (feature eczematous) (feature friable) (feature inflamed) (feature injected))
+            0.014388 (and (done_adhesiolysis_performed) (feature edematous) (feature erythematous) (feature friable))
+            0.014388 (and (done_adhesiolysis_performed) (feature edematous) (feature friable) (feature necrotic) (status_description inflamed))
+            0.014388 (and (done_adhesiolysis_performed) (feature edematous) (feature friable) (status_description inflamed))
+            0.014388 (and (done_adhesiolysis_performed) (feature edematous) (feature inflamed))
+            0.014388 (and (done_adhesiolysis_performed) (feature erythematous) (status_description inflamed))
+            0.014388 (and (done_adhesiolysis_performed) (feature inflamed) (feature injected) (feature scarred) (location tip) (size_category small))
+            0.014388 (and (done_adhesiolysis_performed) (injury_type serosal_tear) (structure small_bowel))
+            0.014388 (and (done_adhesiolysis_performed) (location body) (size_category large) (status_description perforated))
+            0.014388 (and (done_adhesiolysis_performed) (location bowel) (severity moderate))
+            0.014388 (and (done_adhesiolysis_performed) (location generalized) (severity dense))
+            0.014388 (and (done_adhesiolysis_performed) (location generalized) (severity mild) (status_description perforated))
+            0.014388 (and (done_adhesiolysis_performed) (location omental) (severity dense))
+            0.014388 (and (done_adhesiolysis_performed) (location omental) (severity moderate))
+            0.014388 (and (done_adhesiolysis_performed) (location pelvic) (severity dense))
+            0.014388 (and (done_adhesiolysis_performed) (location pelvic) (severity mild))
+            0.014388 (and (done_adhesiolysis_performed) (location pelvic) (severity moderate))
+            0.014388 (and (done_adhesiolysis_performed) (location v__unknown_location_) (severity dense))
+            0.014388 (and (done_adhesiolysis_performed) (pathology_type adhesive_band) (pathology_type volvulus))
+            0.014388 (and (done_adhesiolysis_performed) (status_description gangrenous) (status_description inflamed) (status_description necrotic) (status_description perforated))
+            0.014388 (and (done_adhesiolysis_performed) (status_description inflamed))
+            0.014388 (and (done_adhesiolysis_performed) (status_description perforated))
+            0.014388 (and (done_adhesiolysis_performed) (status_description phlegmonous))
+          )
+        )
+        (when (= ?extent moderate)
+          (probabilistic
+            0.556886 (and (done_adhesiolysis_performed))
+            0.023952 (and (done_adhesiolysis_performed) (feature edematous) (feature friable) (status_description inflamed))
+            0.011976 (and (done_adhesiolysis_performed) (anatomical_location retrocecal) (feature edematous) (feature friable) (feature injected) (location tip) (size_category small))
+            0.011976 (and (done_adhesiolysis_performed) (certainty confirmed) (contamination_type purulent) (extent diffuse) (extent localized) (location generalized) (location rlq) (severity moderate))
+            0.011976 (and (done_adhesiolysis_performed) (contamination_type purulent) (extent diffuse) (extent localized) (pathology_type meckel_diverticulum) (status_description normal))
+            0.011976 (and (done_adhesiolysis_performed) (contamination_type purulent) (extent diffuse) (feature edematous) (feature friable) (feature perforated) (location omental) (location tip) (severity dense) (size_category small) (status_description necrotic))
+            0.011976 (and (done_adhesiolysis_performed) (contamination_type purulent) (extent diffuse) (location body) (size_category moderate) (status_description perforated))
+            0.011976 (and (done_adhesiolysis_performed) (contamination_type purulent) (extent diffuse) (location pelvic) (location tip) (size_category moderate) (status_description perforated))
+            0.011976 (and (done_adhesiolysis_performed) (contamination_type purulent) (extent localized) (feature edematous) (feature friable) (feature purulent) (status_description inflamed))
+            0.011976 (and (done_adhesiolysis_performed) (contamination_type purulent) (extent localized) (location pelvic) (location tip) (size_category small) (status_description perforated))
+            0.011976 (and (done_adhesiolysis_performed) (contamination_type purulent) (extent localized) (status_description perforated))
+            0.011976 (and (done_adhesiolysis_performed) (extent_category regional) (feature adherent) (status_description phlegmonous))
+            0.011976 (and (done_adhesiolysis_performed) (feature edematous) (feature friable) (feature inflamed) (status_description inflamed))
+            0.011976 (and (done_adhesiolysis_performed) (feature edematous) (feature friable) (feature injected) (location cecum) (severity dense) (status_description inflamed))
+            0.011976 (and (done_adhesiolysis_performed) (feature edematous) (feature friable) (feature injected) (location omental) (severity moderate) (status_description inflamed))
+            0.011976 (and (done_adhesiolysis_performed) (feature fibrotic) (location pelvic) (severity moderate))
+            0.011976 (and (done_adhesiolysis_performed) (feature gangrenous) (status_description gangrenous))
+            0.011976 (and (done_adhesiolysis_performed) (feature inflamed) (location tip) (size_category small) (status_description perforated))
+            0.011976 (and (done_adhesiolysis_performed) (feature normal))
+            0.011976 (and (done_adhesiolysis_performed) (injury_type serosal_tear) (location tip) (size_category small) (status_description inflamed) (structure small_bowel))
+            0.011976 (and (done_adhesiolysis_performed) (location body) (location tip) (size_category moderate))
+            0.011976 (and (done_adhesiolysis_performed) (location body) (size_category moderate))
+            0.011976 (and (done_adhesiolysis_performed) (location bowel) (severity dense))
+            0.011976 (and (done_adhesiolysis_performed) (location generalized) (severity mild))
+            0.011976 (and (done_adhesiolysis_performed) (location interloop) (size_category small))
+            0.011976 (and (done_adhesiolysis_performed) (location omental) (severity moderate))
+            0.011976 (and (done_adhesiolysis_performed) (location pelvic) (severity dense))
+            0.011976 (and (done_adhesiolysis_performed) (location pelvic) (severity moderate))
+            0.011976 (and (done_adhesiolysis_performed) (location pelvic) (size_category large) (status_description perforated))
+            0.011976 (and (done_adhesiolysis_performed) (location periappendiceal) (size_category small))
+            0.011976 (and (done_adhesiolysis_performed) (location tip) (size_category moderate))
+            0.011976 (and (done_adhesiolysis_performed) (location tip) (size_category moderate) (status_description inflamed) (status_description necrotic) (status_description perforated))
+            0.011976 (and (done_adhesiolysis_performed) (location tip) (size_category moderate) (status_description necrotic) (status_description perforated))
+            0.011976 (and (done_adhesiolysis_performed) (location tip) (size_category small) (status_description inflamed) (status_description perforated))
+            0.011976 (and (done_adhesiolysis_performed) (pathology_type fecalith))
+            0.011976 (and (done_adhesiolysis_performed) (pathology_type inflammatory_mass))
+            0.011976 (and (done_adhesiolysis_performed) (status_description gangrenous) (status_description perforated))
+          )
+        )
+        (when (= ?extent v__unknown_extent_)
+          (probabilistic
+            1 (and (done_adhesiolysis_performed) (status_description inflamed))
+          )
+        )
+        (when (not (or (= ?extent extensive) (= ?extent limited) (= ?extent moderate) (= ?extent v__unknown_extent_)))
+          (probabilistic
+            0.973262 (and (done_adhesiolysis_performed))
+            0.026738 (and (done_adhesiolysis_performed) (feature edematous) (feature friable) (status_description inflamed))
+          )
+        )
+      )
+  )
+  (:action antibiotic_administered
+    :parameters (?timing ?antibiotic_class)
+    :effect
+      (and
+        (when (and (= ?timing postoperative) (= ?antibiotic_class broad_spectrum))
+          (probabilistic
+            1 (and (done_antibiotic_administered))
+          )
+        )
+        (when (and (= ?timing preoperative) (= ?antibiotic_class broad_spectrum))
+          (probabilistic
+            0.962193 (and (done_antibiotic_administered))
+            0.037807 (and (done_antibiotic_administered) (approach_type laparoscopic))
+          )
+        )
+        (when (not (or (and (= ?timing postoperative) (= ?antibiotic_class broad_spectrum)) (and (= ?timing preoperative) (= ?antibiotic_class broad_spectrum))))
+          (probabilistic
+            0.962264 (and (done_antibiotic_administered))
+            0.037736 (and (done_antibiotic_administered) (approach_type laparoscopic))
+          )
+        )
+      )
+  )
+  (:action appendix_base_secured
+    :parameters (?method ?obs_anatomical_location ?obs_approach_type ?obs_contamination_type ?obs_diagnosis_type ?obs_extent ?obs_extent_category ?obs_feature ?obs_location ?obs_pathology_type ?obs_severity ?obs_size_category ?obs_source ?obs_status_description)
+    :precondition (and (or (done_mesoappendix_divided) (done_structure_mobilized) (done_vessel_controlled)) (or (and) (and (status_description ?obs_status_description)) (and (approach_type ?obs_approach_type)) (and (feature ?obs_feature)) (and (location ?obs_location) (size_category ?obs_size_category)) (and (diagnosis_type ?obs_diagnosis_type)) (and (location ?obs_location) (severity ?obs_severity)) (and (contamination_type ?obs_contamination_type) (extent ?obs_extent)) (and (anatomical_location ?obs_anatomical_location)) (and (pathology_type ?obs_pathology_type)) (and (extent_category ?obs_extent_category)) (and (severity ?obs_severity) (source ?obs_source))))
+    :effect
+      (and
+        (when (= ?method electrocautery)
+          (probabilistic
+            1 (and (done_appendix_base_secured))
+          )
+        )
+        (when (= ?method endoloop)
+          (probabilistic
+            1 (and (done_appendix_base_secured))
+          )
+        )
+        (when (= ?method endoloops)
+          (probabilistic
+            1 (and (done_appendix_base_secured))
+          )
+        )
+        (when (= ?method ligature)
+          (probabilistic
+            1 (and (done_appendix_base_secured))
+          )
+        )
+        (when (= ?method purse_string)
+          (probabilistic
+            1 (and (done_appendix_base_secured))
+          )
+        )
+        (when (= ?method stapler)
+          (probabilistic
+            1 (and (done_appendix_base_secured))
+          )
+        )
+        (when (= ?method v__unknown_method_)
+          (probabilistic
+            1 (and (done_appendix_base_secured))
+          )
+        )
+        (when (not (or (= ?method electrocautery) (= ?method endoloop) (= ?method endoloops) (= ?method ligature) (= ?method purse_string) (= ?method stapler) (= ?method v__unknown_method_)))
+          (probabilistic
+            1 (and (done_appendix_base_secured))
+          )
+        )
+      )
+  )
+  (:action appendix_removed
+    :parameters (?method ?obs_approach_type ?obs_contamination_type ?obs_diagnosis_type ?obs_extent ?obs_feature ?obs_location ?obs_pathology_type ?obs_severity ?obs_source ?obs_status_description ?obs_volume_category)
+    :precondition (and
+  (or (done_appendix_transected) (done_mesoappendix_divided) (done_stump_treatment))
+  (or
+    (and)
+    (and (status_description ?obs_status_description))
+    (and (feature ?obs_feature))
+    (and (location ?obs_location))
+    (and (contamination_type ?obs_contamination_type) (extent ?obs_extent))
+    (and (diagnosis_type ?obs_diagnosis_type))
+    (and (pathology_type ?obs_pathology_type))
+    (and (severity ?obs_severity) (source ?obs_source))
+    (and (approach_type ?obs_approach_type))
+    (and (volume_category ?obs_volume_category))
+  )
+)
+    :effect
+      (and
+        (when (= ?method bag)
+          (probabilistic
+            1 (and (done_appendix_removed))
+          )
+        )
+        (when (= ?method direct)
+          (probabilistic
+            1 (and (done_appendix_removed) (feature edematous) (feature erythematous) (status_description inflamed))
+          )
+        )
+        (when (= ?method endo_loops)
+          (probabilistic
+            0.5 (and (done_appendix_removed))
+            0.5 (and (done_appendix_removed) (contamination_type fecal) (extent localized))
+          )
+        )
+        (when (= ?method endobag)
+          (probabilistic
+            1 (and (done_appendix_removed))
+          )
+        )
+        (when (= ?method endocatch)
+          (probabilistic
+            1 (and (done_appendix_removed))
+          )
+        )
+        (when (= ?method endoloops)
+          (probabilistic
+            0.714286 (and (done_appendix_removed))
+            0.285714 (and (done_appendix_removed) (severity minimal) (source mesoappendix))
+          )
+        )
+        (when (= ?method enlarged_incision)
+          (probabilistic
+            1 (and (done_appendix_removed))
+          )
+        )
+        (when (= ?method stapler)
+          (probabilistic
+            0.881579 (and (done_appendix_removed))
+            0.039474 (and (done_appendix_removed) (severity minimal) (source mesoappendix))
+            0.026316 (and (done_appendix_removed) (severity minimal) (source retroperitoneal))
+            0.026316 (and (done_appendix_removed) (severity minimal) (source staple_line))
+            0.026316 (and (done_appendix_removed) (severity moderate) (source appendiceal_artery))
+          )
+        )
+        (when (= ?method stapling_device)
+          (probabilistic
+            1 (and (done_appendix_removed))
+          )
+        )
+        (when (= ?method through_port)
+          (probabilistic
+            0.989341 (and (done_appendix_removed))
+            0.010659 (and (done_appendix_removed) (contamination_type purulent) (extent localized))
+          )
+        )
+        (when (= ?method trocar)
+          (probabilistic
+            1 (and (done_appendix_removed))
+          )
+        )
+        (when (= ?method v__unknown_method_)
+          (probabilistic
+            1 (and (done_appendix_removed))
+          )
+        )
+        (when (not (or (= ?method bag) (= ?method direct) (= ?method endo_loops) (= ?method endobag) (= ?method endocatch) (= ?method endoloops) (= ?method enlarged_incision) (= ?method stapler) (= ?method stapling_device) (= ?method through_port) (= ?method trocar) (= ?method v__unknown_method_)))
+          (probabilistic
+            1 (and (done_appendix_removed))
+          )
+        )
+      )
+  )
+  (:action appendix_transected
+    :parameters (?method ?obs_anatomical_location ?obs_approach_type ?obs_contamination_type ?obs_diagnosis_type ?obs_extent ?obs_feature ?obs_location ?obs_pathology_type ?obs_severity ?obs_size_category ?obs_source ?obs_status_description ?obs_volume_category)
+    :precondition (and (done_appendix_base_secured)
+                    (done_incision_made)
+                    (done_mesoappendix_divided)
+                    (done_port_placement)
+                    (done_structure_mobilized))
+    :effect
+      (and
+        (when (= ?method electrocautery)
+          (probabilistic
+            0.935574 (and (done_appendix_transected))
+            0.030812 (and (done_appendix_transected) (status_description inflamed))
+            0.022409 (and (done_appendix_transected) (location tip) (size_category v__unknown_size_category_) (status_description perforated))
+            0.011204 (and (done_appendix_transected) (feature erythematous))
+          )
+        )
+        (when (= ?method endoloop)
+          (probabilistic
+            1 (and (done_appendix_transected))
+          )
+        )
+        (when (= ?method scalpel)
+          (probabilistic
+            0.8 (and (done_appendix_transected))
+            0.2 (and (done_appendix_transected) (pathology_type ovarian_pathology) (status_description normal))
+          )
+        )
+        (when (= ?method scissors)
+          (probabilistic
+            1 (and (done_appendix_transected))
+          )
+        )
+        (when (= ?method stapler)
+          (probabilistic
+            1 (and (done_appendix_transected))
+          )
+        )
+        (when (= ?method unknown_method)
+          (probabilistic
+            0.666667 (and (done_appendix_transected))
+            0.333333 (and (done_appendix_transected) (status_description inflamed))
+          )
+        )
+        (when (= ?method v__unknown_method_)
+          (probabilistic
+            1 (and (done_appendix_transected))
+          )
+        )
+        (when (not (or (= ?method electrocautery) (= ?method endoloop) (= ?method scalpel) (= ?method scissors) (= ?method stapler) (= ?method unknown_method) (= ?method v__unknown_method_)))
+          (probabilistic
+            1 (and (done_appendix_transected))
+          )
+        )
+      )
+  )
+  (:action debridement_performed
+    :parameters (?extent ?obs_anatomical_location ?obs_approach_type ?obs_contamination_type ?obs_extent ?obs_extent_category ?obs_feature ?obs_finding_type ?obs_location ?obs_pathology_type ?obs_severity ?obs_size_category ?obs_status_description)
+    :precondition
+  (and
+    (done_irrigation_performed)
+    (or
+      (contamination_type ?obs_contamination_type)
+      (extent ?obs_extent)
+      (status_description ?obs_status_description)
+      (location ?obs_location)
+      (size_category ?obs_size_category)
+      (severity ?obs_severity)
+      (feature ?obs_feature)
+      (extent_category ?obs_extent_category)
+      (approach_type ?obs_approach_type)
+      (pathology_type ?obs_pathology_type)
+      (anatomical_location ?obs_anatomical_location)
+      (finding_type ?obs_finding_type)
+      (done_appendix_base_secured)
+      (done_appendix_transected)
+      (done_mesoappendix_divided)
+      (done_structure_mobilized)
+    )
+  )
+    :effect
+      (and
+        (when (= ?extent extensive)
+          (probabilistic
+            0.825397 (and (done_debridement_performed))
+            0.079365 (and (done_debridement_performed) (contamination_type purulent) (extent diffuse))
+            0.031746 (and (done_debridement_performed) (anatomical_location pelvic) (diagnosis_type perforated_appendicitis))
+            0.031746 (and (done_debridement_performed) (location body) (location omental) (severity moderate) (size_category moderate) (status_description necrotic) (status_description perforated))
+            0.031746 (and (done_debridement_performed) (location pelvic) (size_category large))
+          )
+        )
+        (when (= ?extent limited)
+          (probabilistic
+            0.722222 (and (done_debridement_performed))
+            0.055556 (and (done_debridement_performed) (certainty confirmed) (location rlq))
+            0.055556 (and (done_debridement_performed) (contamination_type purulent) (extent localized))
+            0.055556 (and (done_debridement_performed) (feature friable) (location body) (size_category small) (status_description necrotic))
+            0.055556 (and (done_debridement_performed) (location pelvic) (severity moderate))
+            0.055556 (and (done_debridement_performed) (location tip) (size_category small) (status_description perforated))
+          )
+        )
+        (when (= ?extent localized)
+          (probabilistic
+            1 (and (done_debridement_performed))
+          )
+        )
+        (when (= ?extent moderate)
+          (probabilistic
+            0.875676 (and (done_debridement_performed))
+            0.108108 (and (done_debridement_performed) (contamination_type purulent) (extent localized))
+            0.016216 (and (done_debridement_performed) (feature edematous) (feature friable) (location base) (size_category small))
+          )
+        )
+        (when (not (or (= ?extent extensive) (= ?extent limited) (= ?extent localized) (= ?extent moderate)))
+          (probabilistic
+            0.898496 (and (done_debridement_performed))
+            0.078947 (and (done_debridement_performed) (contamination_type purulent) (extent localized))
+            0.022556 (and (done_debridement_performed) (contamination_type purulent) (extent diffuse))
+          )
+        )
+      )
+  )
+  (:action fascial_closure
+    :parameters (?technique ?obs_anatomical_location ?obs_complication_type ?obs_contamination_type ?obs_extent ?obs_extent_category ?obs_feature ?obs_injury_type ?obs_location ?obs_pathology_type ?obs_severity ?obs_source ?obs_status_description ?obs_structure ?obs_timing ?obs_volume_category)
+    :precondition
+  (and
+    (done_incision_made)
+    (done_port_placement)
+    (done_structure_mobilized)
+    (done_mesoappendix_divided)
+    (done_appendix_transected)
+    (done_appendix_base_secured)
+    (done_appendix_removed)
+    (done_irrigation_performed)
+    (or
+      (contamination_type ?obs_contamination_type)
+      (extent ?obs_extent)
+      (pathology_type ?obs_pathology_type)
+      (severity ?obs_severity)
+      (source ?obs_source)
+      (location ?obs_location)
+      (status_description ?obs_status_description)
+      (extent_category ?obs_extent_category)
+      (feature ?obs_feature)
+      (volume_category ?obs_volume_category)
+      (anatomical_location ?obs_anatomical_location)
+      (injury_type ?obs_injury_type)
+      (structure ?obs_structure)
+      (complication_type ?obs_complication_type)
+      (timing ?obs_timing)
+      (done_vessel_controlled)
+      (done_specimen_retrieval)
+      (done_specimen_sent)
+      (done_stump_treatment)
+      (done_hemostasis_achieved)
+      (done_antibiotic_administered)
+    )
+  )
+    :effect
+      (and
+        (when (= ?technique suture)
+          (probabilistic
+            1 (and (done_fascial_closure))
+          )
+        )
+        (when (not (or (= ?technique suture)))
+          (probabilistic
+            1 (and (done_fascial_closure))
+          )
+        )
+      )
+  )
+  (:action hemostasis_achieved
+    :parameters (?method ?obs_anatomical_location ?obs_approach_type ?obs_contamination_type ?obs_diagnosis_type ?obs_extent ?obs_feature ?obs_finding ?obs_injury_type ?obs_location ?obs_modality ?obs_pathology_type ?obs_severity ?obs_source ?obs_status_description ?obs_structure)
+    :precondition (and
+  (done_appendix_base_secured)
+  (done_appendix_transected)
+  (done_incision_made)
+  (done_mesoappendix_divided)
+  (done_port_placement)
+  (done_structure_mobilized)
+  (or
+    (done_appendix_removed)
+    (done_debridement_performed)
+    (done_irrigation_performed)
+    (done_specimen_retrieval)
+    (done_stump_treatment)
+    (done_vessel_controlled)
+  )
+)
+    :effect
+      (and
+        (when (= ?method cautery)
+          (probabilistic
+            0.984564 (and (done_hemostasis_achieved))
+            0.015436 (and (done_hemostasis_achieved) (contamination_type purulent) (extent localized))
+          )
+        )
+        (when (= ?method clips)
+          (probabilistic
+            0.962963 (and (done_hemostasis_achieved))
+            0.037037 (and (done_hemostasis_achieved) (feature friable) (feature inflamed) (status_description inflamed))
+          )
+        )
+        (when (= ?method electrocautery)
+          (probabilistic
+            0.714286 (and (done_hemostasis_achieved))
+            0.285714 (and (done_hemostasis_achieved) (volume_category minimal))
+          )
+        )
+        (when (= ?method inspection)
+          (probabilistic
+            0.894737 (and (done_hemostasis_achieved))
+            0.105263 (and (done_hemostasis_achieved) (contamination_type purulent) (extent localized))
+          )
+        )
+        (when (= ?method pressure)
+          (probabilistic
+            1 (and (done_hemostasis_achieved))
+          )
+        )
+        (when (= ?method stapler)
+          (probabilistic
+            1 (and (done_hemostasis_achieved))
+          )
+        )
+        (when (= ?method suture)
+          (probabilistic
+            0.777778 (and (done_hemostasis_achieved))
+            0.222222 (and (done_hemostasis_achieved) (pathology_type intussusception))
+          )
+        )
+        (when (= ?method unknown_method)
+          (probabilistic
+            1 (and (done_hemostasis_achieved))
+          )
+        )
+        (when (= ?method v__unknown_method_)
+          (probabilistic
+            1 (and (done_hemostasis_achieved))
+          )
+        )
+        (when (not (or (= ?method cautery) (= ?method clips) (= ?method electrocautery) (= ?method inspection) (= ?method pressure) (= ?method stapler) (= ?method suture) (= ?method unknown_method) (= ?method v__unknown_method_)))
+          (probabilistic
+            0.984888 (and (done_hemostasis_achieved))
+            0.015112 (and (done_hemostasis_achieved) (contamination_type purulent) (extent localized))
+          )
+        )
+      )
+  )
+  (:action incision_made
+    :parameters (?incision_type ?location ?obs_approach_type ?obs_certainty ?obs_contamination_type ?obs_diagnosis_type ?obs_extent ?obs_finding ?obs_finding_type ?obs_location ?obs_modality ?obs_pathology_type ?obs_severity ?obs_surgery_type ?obs_timeframe)
+    :precondition (and (or (and (approach_type ?obs_approach_type)) (and (location ?obs_location) (severity ?obs_severity)) (and (diagnosis_type ?obs_diagnosis_type)) (and (finding_type ?obs_finding_type) (location ?obs_location)) (and (contamination_type ?obs_contamination_type) (extent ?obs_extent) (pathology_type ?obs_pathology_type)) (and (certainty ?obs_certainty) (finding ?obs_finding) (location ?obs_location) (modality ?obs_modality) (surgery_type ?obs_surgery_type) (timeframe ?obs_timeframe))) (or (done_antibiotic_administered) (done_incision_made) (done_port_placement)))
+    :effect
+      (and
+        (when (and (= ?incision_type curvilinear) (= ?location infraumbilical))
+          (probabilistic
+            1 (and (done_incision_made))
+          )
+        )
+        (when (and (= ?incision_type fascial) (= ?location suprapubic))
+          (probabilistic
+            1 (and (done_incision_made))
+          )
+        )
+        (when (and (= ?incision_type fascial) (= ?location umbilicus))
+          (probabilistic
+            1 (and (done_incision_made))
+          )
+        )
+        (when (and (= ?incision_type laparotomy) (= ?location rlq))
+          (probabilistic
+            1 (and (done_incision_made))
+          )
+        )
+        (when (and (= ?incision_type longitudinal) (= ?location umbilical_fascia))
+          (probabilistic
+            1 (and (done_incision_made))
+          )
+        )
+        (when (and (= ?incision_type mcburney) (= ?location mcburney_point))
+          (probabilistic
+            1 (and (done_incision_made) (location generalized) (severity mild))
+          )
+        )
+        (when (and (= ?incision_type mcburney) (= ?location rlq))
+          (probabilistic
+            0.912621 (and (done_incision_made))
+            0.029126 (and (done_incision_made) (status_description inflamed))
+            0.019417 (and (done_incision_made) (anatomical_location retrocecal) (location bowel) (location periappendiceal) (severity dense) (size_category small))
+            0.019417 (and (done_incision_made) (contamination_type purulent) (extent diffuse) (status_description inflamed) (status_description perforated))
+            0.019417 (and (done_incision_made) (status_description inflamed) (status_description not_ruptured))
+          )
+        )
+        (when (and (= ?incision_type midline) (= ?location abdomen))
+          (probabilistic
+            1 (and (done_incision_made) (approach_type open))
+          )
+        )
+        (when (and (= ?incision_type midline) (= ?location epigastric))
+          (probabilistic
+            1 (and (done_incision_made))
+          )
+        )
+        (when (and (= ?incision_type midline) (= ?location epigastrium))
+          (probabilistic
+            1 (and (done_incision_made))
+          )
+        )
+        (when (and (= ?incision_type midline) (= ?location infraumbilical))
+          (probabilistic
+            0.888889 (and (done_incision_made))
+            0.111111 (and (done_incision_made) (location retroperitoneal) (severity mild))
+          )
+        )
+        (when (and (= ?incision_type midline) (= ?location midline))
+          (probabilistic
+            1 (and (done_incision_made) (contamination_type purulent) (extent diffuse) (location body) (size_category unknown) (status_description perforated))
+          )
+        )
+        (when (and (= ?incision_type midline) (= ?location suprapubic))
+          (probabilistic
+            1 (and (done_incision_made) (status_description inflamed))
+          )
+        )
+        (when (and (= ?incision_type midline) (= ?location umbilical))
+          (probabilistic
+            1 (and (done_incision_made))
+          )
+        )
+        (when (and (= ?incision_type midline) (= ?location umbilicus))
+          (probabilistic
+            0.666667 (and (done_incision_made))
+            0.333333 (and (done_incision_made) (location rlq) (severity dense))
+          )
+        )
+        (when (and (= ?incision_type oblique) (= ?location ruq))
+          (probabilistic
+            0.5 (and (done_incision_made))
+            0.5 (and (done_incision_made) (location bowel) (severity dense))
+          )
+        )
+        (when (and (= ?incision_type port) (= ?location epigastric))
+          (probabilistic
+            1 (and (done_incision_made))
+          )
+        )
+        (when (and (= ?incision_type port) (= ?location fascia))
+          (probabilistic
+            1 (and (done_incision_made))
+          )
+        )
+        (when (and (= ?incision_type port) (= ?location infraclavicular))
+          (probabilistic
+            1 (and (done_incision_made))
+          )
+        )
+        (when (and (= ?incision_type port) (= ?location infraumbilical))
+          (probabilistic
+            1 (and (done_incision_made))
+          )
+        )
+        (when (and (= ?incision_type port) (= ?location llq))
+          (probabilistic
+            0.908163 (and (done_incision_made))
+            0.071429 (and (done_incision_made) (approach_type laparoscopic))
+            0.020408 (and (done_incision_made) (approach_type laparoscopic) (diagnosis_type acute_appendicitis) (feature edematous) (feature erythematous) (status_description inflamed))
+          )
+        )
+        (when (and (= ?incision_type port) (= ?location lower_abdomen))
+          (probabilistic
+            1 (and (done_incision_made))
+          )
+        )
+        (when (and (= ?incision_type port) (= ?location lower_midline))
+          (probabilistic
+            1 (and (done_incision_made))
+          )
+        )
+        (when (and (= ?incision_type port) (= ?location midline))
+          (probabilistic
+            1 (and (done_incision_made))
+          )
+        )
+        (when (and (= ?incision_type port) (= ?location periumbilical))
+          (probabilistic
+            1 (and (done_incision_made))
+          )
+        )
+        (when (and (= ?incision_type port) (= ?location rlq))
+          (probabilistic
+            0.828571 (and (done_incision_made))
+            0.057143 (and (done_incision_made) (approach_type open) (diagnosis_type acute_appendicitis))
+            0.057143 (and (done_incision_made) (injury_type thermal_injury) (structure small_bowel))
+            0.057143 (and (done_incision_made) (location omental) (severity mild))
+          )
+        )
+        (when (and (= ?incision_type port) (= ?location skin))
+          (probabilistic
+            1 (and (done_incision_made))
+          )
+        )
+        (when (and (= ?incision_type port) (= ?location subumbilical))
+          (probabilistic
+            1 (and (done_incision_made))
+          )
+        )
+        (when (and (= ?incision_type port) (= ?location suprapubic))
+          (probabilistic
+            0.852174 (and (done_incision_made))
+            0.043478 (and (done_incision_made) (approach_type laparoscopic))
+            0.017391 (and (done_incision_made) (approach_type laparoscopic) (contamination_type purulent) (extent diffuse) (location body) (size_category moderate) (status_description gangrenous) (status_description perforated))
+            0.017391 (and (done_incision_made) (approach_type laparoscopic) (status_description gangrenous) (status_description inflamed))
+            0.017391 (and (done_incision_made) (approach_type laparoscopic) (status_description inflamed) (status_description nonperforated))
+            0.017391 (and (done_incision_made) (certainty unable_to_determine) (extent_category diffuse_peritonitis) (location unknown_location))
+            0.017391 (and (done_incision_made) (contamination_type purulent) (extent diffuse))
+            0.017391 (and (done_incision_made) (contamination_type purulent) (extent diffuse) (location base) (location interloop) (location pelvic) (pathology_type fecalith) (size_category moderate) (status_description perforated))
+          )
+        )
+        (when (and (= ?incision_type port) (= ?location supraumbilical))
+          (probabilistic
+            1 (and (done_incision_made))
+          )
+        )
+        (when (and (= ?incision_type port) (= ?location transverse))
+          (probabilistic
+            1 (and (done_incision_made))
+          )
+        )
+        (when (and (= ?incision_type port) (= ?location umbilical))
+          (probabilistic
+            1 (and (done_incision_made))
+          )
+        )
+        (when (and (= ?incision_type port) (= ?location umbilicus))
+          (probabilistic
+            1 (and (done_incision_made))
+          )
+        )
+        (when (and (= ?incision_type port) (= ?location v__unknown_location_))
+          (probabilistic
+            1 (and (done_incision_made))
+          )
+        )
+        (when (and (= ?incision_type s_curve) (= ?location skin))
+          (probabilistic
+            1 (and (done_incision_made))
+          )
+        )
+        (when (and (= ?incision_type semicircular) (= ?location umbilicus))
+          (probabilistic
+            1 (and (done_incision_made))
+          )
+        )
+        (when (and (= ?incision_type transverse) (= ?location epigastric))
+          (probabilistic
+            1 (and (done_incision_made) (location generalized) (location paraduodenal) (severity dense))
+          )
+        )
+        (when (and (= ?incision_type transverse) (= ?location fascia))
+          (probabilistic
+            1 (and (done_incision_made))
+          )
+        )
+        (when (and (= ?incision_type transverse) (= ?location infraumbilical))
+          (probabilistic
+            0.98374 (and (done_incision_made))
+            0.01626 (and (done_incision_made) (approach_type laparoscopic))
+          )
+        )
+        (when (and (= ?incision_type transverse) (= ?location left_anterolateral_chest))
+          (probabilistic
+            1 (and (done_incision_made))
+          )
+        )
+        (when (and (= ?incision_type transverse) (= ?location left_upper_quadrant))
+          (probabilistic
+            1 (and (done_incision_made))
+          )
+        )
+        (when (and (= ?incision_type transverse) (= ?location llq))
+          (probabilistic
+            0.985 (and (done_incision_made))
+            0.015 (and (done_incision_made) (approach_type laparoscopic))
+          )
+        )
+        (when (and (= ?incision_type transverse) (= ?location right_supraumbilical))
+          (probabilistic
+            1 (and (done_incision_made))
+          )
+        )
+        (when (and (= ?incision_type transverse) (= ?location rlq))
+          (probabilistic
+            0.454545 (and (done_incision_made))
+            0.181818 (and (done_incision_made) (location generalized) (pathology_type electrocautery_burn) (severity dense))
+            0.181818 (and (done_incision_made) (location generalized) (severity dense))
+            0.181818 (and (done_incision_made) (location tip) (size_category unknown) (status_description perforated))
+          )
+        )
+        (when (and (= ?incision_type transverse) (= ?location ruq))
+          (probabilistic
+            1 (and (done_incision_made))
+          )
+        )
+        (when (and (= ?incision_type transverse) (= ?location skin))
+          (probabilistic
+            1 (and (done_incision_made))
+          )
+        )
+        (when (and (= ?incision_type transverse) (= ?location suprapubic))
+          (probabilistic
+            0.721053 (and (done_incision_made))
+            0.105263 (and (done_incision_made) (approach_type laparoscopic) (status_description inflamed) (status_description nonperforated))
+            0.078947 (and (done_incision_made) (status_description inflamed) (status_description nonperforated))
+            0.031579 (and (done_incision_made) (approach_type laparoscopic))
+            0.015789 (and (done_incision_made) (anatomical_location retrocecal) (approach_type laparoscopic) (status_description inflamed) (status_description nonperforated))
+            0.015789 (and (done_incision_made) (approach_type laparoscopic) (location tip) (size_category small) (status_description inflamed) (status_description perforated))
+            0.015789 (and (done_incision_made) (approach_type laparoscopic) (status_description gangrenous) (status_description inflamed) (status_description nonperforated))
+            0.015789 (and (done_incision_made) (approach_type laparoscopic) (status_description inflamed) (status_description perforated))
+          )
+        )
+        (when (and (= ?incision_type transverse) (= ?location supraumbilical))
+          (probabilistic
+            1 (and (done_incision_made))
+          )
+        )
+        (when (and (= ?incision_type transverse) (= ?location umbilical))
+          (probabilistic
+            1 (and (done_incision_made))
+          )
+        )
+        (when (and (= ?incision_type transverse) (= ?location umbilicus))
+          (probabilistic
+            0.932692 (and (done_incision_made))
+            0.028846 (and (done_incision_made) (approach_type laparoscopic))
+            0.019231 (and (done_incision_made) (diagnosis_type complicated_appendicitis))
+            0.019231 (and (done_incision_made) (pathology_type intussusception) (pathology_type mesenteric_lymphadenopathy))
+          )
+        )
+        (when (and (= ?incision_type vertical) (= ?location fascia))
+          (probabilistic
+            1 (and (done_incision_made))
+          )
+        )
+        (when (and (= ?incision_type vertical) (= ?location midline))
+          (probabilistic
+            1 (and (done_incision_made))
+          )
+        )
+        (when (not (or (and (= ?incision_type curvilinear) (= ?location infraumbilical)) (and (= ?incision_type fascial) (= ?location suprapubic)) (and (= ?incision_type fascial) (= ?location umbilicus)) (and (= ?incision_type laparotomy) (= ?location rlq)) (and (= ?incision_type longitudinal) (= ?location umbilical_fascia)) (and (= ?incision_type mcburney) (= ?location mcburney_point)) (and (= ?incision_type mcburney) (= ?location rlq)) (and (= ?incision_type midline) (= ?location abdomen)) (and (= ?incision_type midline) (= ?location epigastric)) (and (= ?incision_type midline) (= ?location epigastrium)) (and (= ?incision_type midline) (= ?location infraumbilical)) (and (= ?incision_type midline) (= ?location midline)) (and (= ?incision_type midline) (= ?location suprapubic)) (and (= ?incision_type midline) (= ?location umbilical)) (and (= ?incision_type midline) (= ?location umbilicus)) (and (= ?incision_type oblique) (= ?location ruq)) (and (= ?incision_type port) (= ?location epigastric)) (and (= ?incision_type port) (= ?location fascia)) (and (= ?incision_type port) (= ?location infraclavicular)) (and (= ?incision_type port) (= ?location infraumbilical)) (and (= ?incision_type port) (= ?location llq)) (and (= ?incision_type port) (= ?location lower_abdomen)) (and (= ?incision_type port) (= ?location lower_midline)) (and (= ?incision_type port) (= ?location midline)) (and (= ?incision_type port) (= ?location periumbilical)) (and (= ?incision_type port) (= ?location rlq)) (and (= ?incision_type port) (= ?location skin)) (and (= ?incision_type port) (= ?location subumbilical)) (and (= ?incision_type port) (= ?location suprapubic)) (and (= ?incision_type port) (= ?location supraumbilical)) (and (= ?incision_type port) (= ?location transverse)) (and (= ?incision_type port) (= ?location umbilical)) (and (= ?incision_type port) (= ?location umbilicus)) (and (= ?incision_type port) (= ?location v__unknown_location_)) (and (= ?incision_type s_curve) (= ?location skin)) (and (= ?incision_type semicircular) (= ?location umbilicus)) (and (= ?incision_type transverse) (= ?location epigastric)) (and (= ?incision_type transverse) (= ?location fascia)) (and (= ?incision_type transverse) (= ?location infraumbilical)) (and (= ?incision_type transverse) (= ?location left_anterolateral_chest)) (and (= ?incision_type transverse) (= ?location left_upper_quadrant)) (and (= ?incision_type transverse) (= ?location llq)) (and (= ?incision_type transverse) (= ?location right_supraumbilical)) (and (= ?incision_type transverse) (= ?location rlq)) (and (= ?incision_type transverse) (= ?location ruq)) (and (= ?incision_type transverse) (= ?location skin)) (and (= ?incision_type transverse) (= ?location suprapubic)) (and (= ?incision_type transverse) (= ?location supraumbilical)) (and (= ?incision_type transverse) (= ?location umbilical)) (and (= ?incision_type transverse) (= ?location umbilicus)) (and (= ?incision_type vertical) (= ?location fascia)) (and (= ?incision_type vertical) (= ?location midline))))
+          (probabilistic
+            0.989058 (and (done_incision_made))
+            0.010942 (and (done_incision_made) (approach_type laparoscopic))
+          )
+        )
+      )
+  )
+  (:action irrigation_performed
+    :parameters (?solution ?volume_category ?obs_anatomical_location ?obs_approach_type ?obs_contamination_type ?obs_diagnosis_type ?obs_extent ?obs_feature ?obs_finding_type ?obs_injury_type ?obs_location ?obs_pathology_type ?obs_severity ?obs_size_category ?obs_source ?obs_status_description ?obs_structure)
+    :precondition (and
+  (or
+    (done_appendix_removed)
+    (done_hemostasis_achieved)
+    (done_specimen_retrieval)
+    (done_specimen_sent)
+  )
+  (or
+    (and (contamination_type ?obs_contamination_type) (extent ?obs_extent))
+    (and (status_description ?obs_status_description))
+    (and (pathology_type ?obs_pathology_type))
+    (and (severity ?obs_severity) (source ?obs_source))
+    (and (location ?obs_location) (size_category ?obs_size_category))
+    (and (feature ?obs_feature))
+    (and (diagnosis_type ?obs_diagnosis_type))
+    (and (approach_type ?obs_approach_type))
+    (and (anatomical_location ?obs_anatomical_location))
+    (and (injury_type ?obs_injury_type) (structure ?obs_structure))
+    (and (location ?obs_location) (severity ?obs_severity))
+    (and (finding_type ?obs_finding_type) (location ?obs_location))
+    (done_appendix_base_secured)
+  )
+)
+    :effect
+      (and
+        (when (and (= ?solution antibiotic_solution) (= ?volume_category copious))
+          (probabilistic
+            0.619883 (and (done_irrigation_performed))
+            0.315789 (and (done_irrigation_performed) (contamination_type purulent) (extent localized))
+            0.064327 (and (done_irrigation_performed) (contamination_type purulent) (extent diffuse))
+          )
+        )
+        (when (and (= ?solution antibiotic_solution) (= ?volume_category moderate))
+          (probabilistic
+            0.882353 (and (done_irrigation_performed))
+            0.117647 (and (done_irrigation_performed) (contamination_type purulent) (extent localized))
+          )
+        )
+        (when (and (= ?solution saline) (= ?volume_category copious))
+          (probabilistic
+            0.96085 (and (done_irrigation_performed))
+            0.024609 (and (done_irrigation_performed) (contamination_type purulent) (extent localized))
+            0.014541 (and (done_irrigation_performed) (contamination_type purulent) (extent diffuse))
+          )
+        )
+        (when (and (= ?solution saline) (= ?volume_category minimal))
+          (probabilistic
+            1 (and (done_irrigation_performed))
+          )
+        )
+        (when (and (= ?solution saline) (= ?volume_category moderate))
+          (probabilistic
+            0.92582 (and (done_irrigation_performed))
+            0.041369 (and (done_irrigation_performed) (contamination_type purulent) (extent localized))
+            0.021398 (and (done_irrigation_performed) (severity minimal) (source diffuse))
+            0.011412 (and (done_irrigation_performed) (severity minimal) (source mesoappendix))
+          )
+        )
+        (when (and (= ?solution saline) (= ?volume_category v__unknown_volume_category_))
+          (probabilistic
+            1 (and (done_irrigation_performed))
+          )
+        )
+        (when (and (= ?solution unknown_solution) (= ?volume_category copious))
+          (probabilistic
+            1 (and (done_irrigation_performed))
+          )
+        )
+        (when (and (= ?solution unknown_solution) (= ?volume_category minimal))
+          (probabilistic
+            1 (and (done_irrigation_performed))
+          )
+        )
+        (when (and (= ?solution unknown_solution) (= ?volume_category moderate))
+          (probabilistic
+            1 (and (done_irrigation_performed))
+          )
+        )
+        (when (and (= ?solution v__unknown_solution_) (= ?volume_category copious))
+          (probabilistic
+            1 (and (done_irrigation_performed))
+          )
+        )
+        (when (and (= ?solution v__unknown_solution_) (= ?volume_category moderate))
+          (probabilistic
+            1 (and (done_irrigation_performed))
+          )
+        )
+        (when (and (= ?solution v__unknown_solution_) (= ?volume_category v__unknown_volume_category_))
+          (probabilistic
+            1 (and (done_irrigation_performed))
+          )
+        )
+        (when (not (or (and (= ?solution antibiotic_solution) (= ?volume_category copious)) (and (= ?solution antibiotic_solution) (= ?volume_category moderate)) (and (= ?solution saline) (= ?volume_category copious)) (and (= ?solution saline) (= ?volume_category minimal)) (and (= ?solution saline) (= ?volume_category moderate)) (and (= ?solution saline) (= ?volume_category v__unknown_volume_category_)) (and (= ?solution unknown_solution) (= ?volume_category copious)) (and (= ?solution unknown_solution) (= ?volume_category minimal)) (and (= ?solution unknown_solution) (= ?volume_category moderate)) (and (= ?solution v__unknown_solution_) (= ?volume_category copious)) (and (= ?solution v__unknown_solution_) (= ?volume_category moderate)) (and (= ?solution v__unknown_solution_) (= ?volume_category v__unknown_volume_category_))))
+          (probabilistic
+            0.90208 (and (done_irrigation_performed))
+            0.080162 (and (done_irrigation_performed) (contamination_type purulent) (extent localized))
+            0.017757 (and (done_irrigation_performed) (contamination_type purulent) (extent diffuse))
+          )
+        )
+      )
+  )
+  (:action mesoappendix_divided
+    :parameters (?method ?obs_anatomical_location ?obs_approach_type ?obs_certainty ?obs_contamination_type ?obs_diagnosis_type ?obs_extent ?obs_feature ?obs_location ?obs_pathology_type ?obs_severity ?obs_size_category ?obs_status_description)
+    :precondition (and
+  (done_incision_made)
+  (done_port_placement)
+  (or
+    (done_structure_mobilized)
+    (done_appendix_base_secured)
+  )
+)
+    :effect
+      (and
+        (when (= ?method blunt)
+          (probabilistic
+            1 (and (done_mesoappendix_divided))
+          )
+        )
+        (when (= ?method cautery)
+          (probabilistic
+            1 (and (done_mesoappendix_divided))
+          )
+        )
+        (when (= ?method clips)
+          (probabilistic
+            1 (and (done_mesoappendix_divided))
+          )
+        )
+        (when (= ?method electrocautery)
+          (probabilistic
+            1 (and (done_mesoappendix_divided))
+          )
+        )
+        (when (= ?method energy_device)
+          (probabilistic
+            0.860465 (and (done_mesoappendix_divided))
+            0.046512 (and (done_mesoappendix_divided) (feature edematous) (feature erythematous) (status_description inflamed))
+            0.046512 (and (done_mesoappendix_divided) (status_description gangrenous))
+            0.046512 (and (done_mesoappendix_divided) (status_description inflamed))
+          )
+        )
+        (when (= ?method ligatures)
+          (probabilistic
+            1 (and (done_mesoappendix_divided))
+          )
+        )
+        (when (= ?method scissors)
+          (probabilistic
+            1 (and (done_mesoappendix_divided))
+          )
+        )
+        (when (= ?method stapler)
+          (probabilistic
+            1 (and (done_mesoappendix_divided))
+          )
+        )
+        (when (= ?method ultrasonic)
+          (probabilistic
+            0.846154 (and (done_mesoappendix_divided))
+            0.153846 (and (done_mesoappendix_divided) (location generalized) (severity moderate))
+          )
+        )
+        (when (= ?method unknown)
+          (probabilistic
+            1 (and (done_mesoappendix_divided))
+          )
+        )
+        (when (= ?method unknown_method)
+          (probabilistic
+            1 (and (done_mesoappendix_divided))
+          )
+        )
+        (when (= ?method v__unknown_method_)
+          (probabilistic
+            0.909091 (and (done_mesoappendix_divided))
+            0.090909 (and (done_mesoappendix_divided) (contamination_type serous) (dimension length) (extent localized) (feature injected) (value_category enlarged))
+          )
+        )
+        (when (= ?method v__unknown_method_1_)
+          (probabilistic
+            1 (and (done_mesoappendix_divided))
+          )
+        )
+        (when (not (or (= ?method blunt) (= ?method cautery) (= ?method clips) (= ?method electrocautery) (= ?method energy_device) (= ?method ligatures) (= ?method scissors) (= ?method stapler) (= ?method ultrasonic) (= ?method unknown) (= ?method unknown_method) (= ?method v__unknown_method_) (= ?method v__unknown_method_1_)))
+          (probabilistic
+            1 (and (done_mesoappendix_divided))
+          )
+        )
+      )
+  )
+  (:action port_placement
+    :parameters (?port_size ?location ?obs_approach_type ?obs_certainty ?obs_contamination_type ?obs_diagnosis_type ?obs_extent ?obs_finding_type ?obs_location ?obs_pathology_type ?obs_severity ?obs_source)
+    :precondition (and (or (done_incision_made) (done_port_placement)) (or (approach_type ?obs_approach_type) (diagnosis_type ?obs_diagnosis_type) (and (contamination_type ?obs_contamination_type) (extent ?obs_extent)) (and (location ?obs_location) (severity ?obs_severity)) (and (severity ?obs_severity) (source ?obs_source)) (pathology_type ?obs_pathology_type) (and (finding_type ?obs_finding_type) (location ?obs_location)) (and (certainty ?obs_certainty) (location ?obs_location)) (done_incision_made) (done_port_placement)))
+    :effect
+      (and
+        (when (and (= ?port_size unknown) (= ?location llq))
+          (probabilistic
+            1 (and (done_port_placement))
+          )
+        )
+        (when (and (= ?port_size unknown) (= ?location rlq))
+          (probabilistic
+            1 (and (done_port_placement))
+          )
+        )
+        (when (and (= ?port_size unknown) (= ?location suprapubic))
+          (probabilistic
+            1 (and (done_port_placement) (approach_type laparoscopic))
+          )
+        )
+        (when (and (= ?port_size unknown_port_size) (= ?location infraumbilical))
+          (probabilistic
+            0.714286 (and (done_port_placement))
+            0.285714 (and (done_port_placement) (location rlq) (severity moderate))
+          )
+        )
+        (when (and (= ?port_size unknown_port_size) (= ?location llq))
+          (probabilistic
+            0.725086 (and (done_port_placement))
+            0.116838 (and (done_port_placement) (approach_type laparoscopic))
+            0.085911 (and (done_port_placement) (status_description inflamed))
+            0.020619 (and (done_port_placement) (approach_type open))
+            0.017182 (and (done_port_placement) (approach_type laparoscopic) (status_description inflamed))
+            0.017182 (and (done_port_placement) (status_description inflamed) (status_description not_ruptured))
+            0.017182 (and (done_port_placement) (status_description perforated))
+          )
+        )
+        (when (and (= ?port_size unknown_port_size) (= ?location luq))
+          (probabilistic
+            0.5 (and (done_port_placement))
+            0.5 (and (done_port_placement) (approach_type laparoscopic) (contamination_type purulent) (extent localized) (extent_category regional) (feature covered_fibrin) (feature friable) (feature inflamed) (location periappendiceal) (severity minimal) (size_category unknown_size_category) (source mesoappendix))
+          )
+        )
+        (when (and (= ?port_size unknown_port_size) (= ?location suprapubic))
+          (probabilistic
+            0.791667 (and (done_port_placement))
+            0.125 (and (done_port_placement) (approach_type laparoscopic))
+            0.083333 (and (done_port_placement) (certainty unable_to_determine) (diagnosis_type inflammatory_mass) (diagnosis_type neoplasm) (location generalized) (location unknown_location) (severity moderate))
+          )
+        )
+        (when (and (= ?port_size unknown_port_size) (= ?location umbilical))
+          (probabilistic
+            1 (and (done_port_placement))
+          )
+        )
+        (when (and (= ?port_size unknown_port_size) (= ?location umbilicus))
+          (probabilistic
+            0.431818 (and (done_port_placement))
+            0.25 (and (done_port_placement) (approach_type laparoscopic))
+            0.045455 (and (done_port_placement) (anatomical_location retrocecal) (approach_type laparoscopic) (status_description perforated))
+            0.045455 (and (done_port_placement) (approach_type laparoscopic) (feature edematous) (feature erythematous) (status_description inflamed) (status_description perforated))
+            0.045455 (and (done_port_placement) (approach_type laparoscopic) (status_description inflamed))
+            0.045455 (and (done_port_placement) (location generalized) (severity dense))
+            0.045455 (and (done_port_placement) (location generalized) (severity mild))
+            0.045455 (and (done_port_placement) (location generalized) (severity moderate))
+            0.045455 (and (done_port_placement) (status_description inflamed))
+          )
+        )
+        (when (and (= ?port_size unknown_port_size) (= ?location unknown_location))
+          (probabilistic
+            1 (and (done_port_placement))
+          )
+        )
+        (when (and (= ?port_size unspecified) (= ?location llq))
+          (probabilistic
+            1 (and (done_port_placement))
+          )
+        )
+        (when (and (= ?port_size v_10_12) (= ?location infraumbilical))
+          (probabilistic
+            1 (and (done_port_placement))
+          )
+        )
+        (when (and (= ?port_size v_10_12_Versiport) (= ?location infraumbilical))
+          (probabilistic
+            1 (and (done_port_placement))
+          )
+        )
+        (when (and (= ?port_size v_10mm) (= ?location abdomen))
+          (probabilistic
+            1 (and (done_port_placement))
+          )
+        )
+        (when (and (= ?port_size v_10mm) (= ?location infraumbilical))
+          (probabilistic
+            0.976415 (and (done_port_placement))
+            0.023585 (and (done_port_placement) (approach_type laparoscopic))
+          )
+        )
+        (when (and (= ?port_size v_10mm) (= ?location llq))
+          (probabilistic
+            0.55814 (and (done_port_placement))
+            0.069767 (and (done_port_placement) (status_description perforated))
+            0.046512 (and (done_port_placement) (anatomical_location retrocecal) (approach_type laparoscopic) (contamination_type purulent) (extent localized) (location pelvic) (size_category moderate) (status_description necrotic))
+            0.046512 (and (done_port_placement) (approach_type laparoscopic))
+            0.046512 (and (done_port_placement) (approach_type open))
+            0.046512 (and (done_port_placement) (approach_type open) (status_description inflamed))
+            0.046512 (and (done_port_placement) (contamination_type purulent) (extent diffuse) (location tip) (size_category small) (status_description perforated))
+            0.046512 (and (done_port_placement) (contamination_type purulent) (extent localized) (status_description perforated))
+            0.046512 (and (done_port_placement) (location bowel) (severity dense))
+            0.046512 (and (done_port_placement) (status_description inflamed))
+          )
+        )
+        (when (and (= ?port_size v_10mm) (= ?location lower_midline))
+          (probabilistic
+            1 (and (done_port_placement))
+          )
+        )
+        (when (and (= ?port_size v_10mm) (= ?location ruq))
+          (probabilistic
+            1 (and (done_port_placement) (approach_type laparoscopic))
+          )
+        )
+        (when (and (= ?port_size v_10mm) (= ?location suprapubic))
+          (probabilistic
+            1 (and (done_port_placement))
+          )
+        )
+        (when (and (= ?port_size v_10mm) (= ?location umbilical))
+          (probabilistic
+            1 (and (done_port_placement))
+          )
+        )
+        (when (and (= ?port_size v_10mm) (= ?location umbilicus))
+          (probabilistic
+            0.949045 (and (done_port_placement))
+            0.050955 (and (done_port_placement) (approach_type laparoscopic))
+          )
+        )
+        (when (and (= ?port_size v_10mm) (= ?location v__unknown_location_))
+          (probabilistic
+            0.904762 (and (done_port_placement))
+            0.095238 (and (done_port_placement) (feature edematous) (feature erythematous) (location v__unknown_location_) (severity mild))
+          )
+        )
+        (when (and (= ?port_size v_10mm) (= ?location v__unknown_location_2_))
+          (probabilistic
+            1 (and (done_port_placement))
+          )
+        )
+        (when (and (= ?port_size v_12mm) (= ?location infraumbilical))
+          (probabilistic
+            1 (and (done_port_placement))
+          )
+        )
+        (when (and (= ?port_size v_12mm) (= ?location subumbilical))
+          (probabilistic
+            1 (and (done_port_placement))
+          )
+        )
+        (when (and (= ?port_size v_12mm) (= ?location suprapubic))
+          (probabilistic
+            1 (and (done_port_placement))
+          )
+        )
+        (when (and (= ?port_size v_12mm) (= ?location supraumbilical))
+          (probabilistic
+            1 (and (done_port_placement))
+          )
+        )
+        (when (and (= ?port_size v_12mm) (= ?location umbilical))
+          (probabilistic
+            0.782946 (and (done_port_placement))
+            0.077519 (and (done_port_placement) (approach_type laparoscopic))
+            0.067183 (and (done_port_placement) (diagnosis_type acute_appendicitis))
+            0.036176 (and (done_port_placement) (approach_type laparoscopic) (diagnosis_type acute_appendicitis))
+            0.023256 (and (done_port_placement) (diagnosis_type complicated_appendicitis))
+            0.01292 (and (done_port_placement) (diagnosis_type perforated_appendicitis))
+          )
+        )
+        (when (and (= ?port_size v_12mm) (= ?location umbilicus))
+          (probabilistic
+            1 (and (done_port_placement))
+          )
+        )
+        (when (and (= ?port_size v_12mm) (= ?location unknown_location))
+          (probabilistic
+            1 (and (done_port_placement))
+          )
+        )
+        (when (and (= ?port_size v_12mm) (= ?location v__unknown_location_))
+          (probabilistic
+            0.416667 (and (done_port_placement))
+            0.25 (and (done_port_placement) (approach_type laparoscopic))
+            0.083333 (and (done_port_placement) (anatomical_location retrocecal) (location v__unknown_location_) (severity mild))
+            0.083333 (and (done_port_placement) (approach_type laparoscopic) (feature covered_fibrin) (feature erythematous))
+            0.083333 (and (done_port_placement) (approach_type laparoscopic) (location tip) (size_category small))
+            0.083333 (and (done_port_placement) (status_description normal))
+          )
+        )
+        (when (and (= ?port_size v_12mm) (= ?location v__unknown_location_3_))
+          (probabilistic
+            1 (and (done_port_placement))
+          )
+        )
+        (when (and (= ?port_size v_12mm) (= ?location v__unknown_location_5_))
+          (probabilistic
+            1 (and (done_port_placement))
+          )
+        )
+        (when (and (= ?port_size v_2cm) (= ?location fascia))
+          (probabilistic
+            1 (and (done_port_placement))
+          )
+        )
+        (when (and (= ?port_size v_3mm) (= ?location llq))
+          (probabilistic
+            0.6 (and (done_port_placement))
+            0.4 (and (done_port_placement) (approach_type laparoscopic))
+          )
+        )
+        (when (and (= ?port_size v_3mm) (= ?location suprapubic))
+          (probabilistic
+            0.571429 (and (done_port_placement) (approach_type laparoscopic))
+            0.428571 (and (done_port_placement))
+          )
+        )
+        (when (and (= ?port_size v_5mm) (= ?location abdomen))
+          (probabilistic
+            1 (and (done_port_placement))
+          )
+        )
+        (when (and (= ?port_size v_5mm) (= ?location bladder_fold))
+          (probabilistic
+            1 (and (done_port_placement))
+          )
+        )
+        (when (and (= ?port_size v_5mm) (= ?location epigastric))
+          (probabilistic
+            1 (and (done_port_placement) (approach_type laparoscopic) (location pelvic) (severity dense) (status_description inflamed))
+          )
+        )
+        (when (and (= ?port_size v_5mm) (= ?location foam_base))
+          (probabilistic
+            1 (and (done_port_placement) (certainty confirmed) (location retrocecal))
+          )
+        )
+        (when (and (= ?port_size v_5mm) (= ?location infraumbilical))
+          (probabilistic
+            0.75 (and (done_port_placement))
+            0.25 (and (done_port_placement) (approach_type laparoscopic))
+          )
+        )
+        (when (and (= ?port_size v_5mm) (= ?location left))
+          (probabilistic
+            1 (and (done_port_placement) (pathology_type ovarian_pathology))
+          )
+        )
+        (when (and (= ?port_size v_5mm) (= ?location left_upper_quadrant))
+          (probabilistic
+            1 (and (done_port_placement))
+          )
+        )
+        (when (and (= ?port_size v_5mm) (= ?location llq))
+          (probabilistic
+            0.52145 (and (done_port_placement) (approach_type laparoscopic))
+            0.408284 (and (done_port_placement))
+            0.044379 (and (done_port_placement) (approach_type laparoscopic) (diagnosis_type acute_appendicitis))
+            0.025888 (and (done_port_placement) (diagnosis_type acute_appendicitis))
+          )
+        )
+        (when (and (= ?port_size v_5mm) (= ?location lower_midline))
+          (probabilistic
+            0.9875 (and (done_port_placement))
+            0.0125 (and (done_port_placement) (approach_type laparoscopic))
+          )
+        )
+        (when (and (= ?port_size v_5mm) (= ?location lower_quadrants))
+          (probabilistic
+            1 (and (done_port_placement) (location anterior_abdominal_wall) (location pelvic) (severity moderate))
+          )
+        )
+        (when (and (= ?port_size v_5mm) (= ?location luq))
+          (probabilistic
+            0.5 (and (done_port_placement))
+            0.5 (and (done_port_placement) (contamination_type purulent) (extent diffuse) (location omental) (severity dense) (status_description perforated))
+          )
+        )
+        (when (and (= ?port_size v_5mm) (= ?location midline))
+          (probabilistic
+            0.209302 (and (done_port_placement))
+            0.069767 (and (done_port_placement) (approach_type laparoscopic))
+            0.069767 (and (done_port_placement) (approach_type laparoscopic) (certainty confirmed) (feature edematous) (feature friable) (feature injected) (location rlq) (status_description inflamed))
+            0.069767 (and (done_port_placement) (location generalized) (severity moderate))
+            0.069767 (and (done_port_placement) (location omental) (severity moderate))
+            0.046512 (and (done_port_placement) (anatomical_location retrocecal) (approach_type laparoscopic) (certainty confirmed) (contamination_type purulent) (extent localized) (extent pelvis) (location retrocecal))
+            0.046512 (and (done_port_placement) (approach_type laparoscopic) (certainty confirmed) (feature edematous) (feature friable) (location postileal) (status_description inflamed))
+            0.046512 (and (done_port_placement) (approach_type laparoscopic) (certainty confirmed) (feature edematous) (feature friable) (location rlq) (location tip) (size_category small) (status_description inflamed))
+            0.046512 (and (done_port_placement) (approach_type laparoscopic) (contamination_type purulent) (extent localized) (feature edematous) (feature friable) (location omental) (location periappendiceal) (severity moderate) (size_category small) (status_description inflamed))
+            0.046512 (and (done_port_placement) (approach_type laparoscopic) (feature edematous) (feature friable) (feature inflamed))
+            0.046512 (and (done_port_placement) (approach_type laparoscopic) (location periappendiceal) (size_category large) (status_description perforated))
+            0.046512 (and (done_port_placement) (certainty confirmed) (feature edematous) (feature erythematous) (feature friable) (location rlq) (status_description inflamed))
+            0.046512 (and (done_port_placement) (contamination_type purulent) (extent diffuse) (feature covered_fibrin) (feature friable) (status_description inflamed) (status_description necrotic))
+            0.046512 (and (done_port_placement) (contamination_type purulent) (extent diffuse) (location pelvic) (severity moderate))
+            0.046512 (and (done_port_placement) (feature edematous) (feature friable) (feature inflamed))
+            0.046512 (and (done_port_placement) (location omental) (severity mild))
+          )
+        )
+        (when (and (= ?port_size v_5mm) (= ?location midline_lower_abdominal))
+          (probabilistic
+            1 (and (done_port_placement) (approach_type laparoscopic))
+          )
+        )
+        (when (and (= ?port_size v_5mm) (= ?location right))
+          (probabilistic
+            1 (and (done_port_placement))
+          )
+        )
+        (when (and (= ?port_size v_5mm) (= ?location rlq))
+          (probabilistic
+            0.5 (and (done_port_placement))
+            0.25 (and (done_port_placement) (approach_type laparoscopic))
+            0.25 (and (done_port_placement) (approach_type transmesenteric))
+          )
+        )
+        (when (and (= ?port_size v_5mm) (= ?location ruq))
+          (probabilistic
+            0.272727 (and (done_port_placement))
+            0.181818 (and (done_port_placement) (approach_type laparoscopic) (diagnosis_type acute_appendicitis))
+            0.181818 (and (done_port_placement) (approach_type laparoscopic) (diagnosis_type urachal_cyst))
+            0.181818 (and (done_port_placement) (contamination_type purulent) (extent diffuse) (location tip) (size_category v__unknown_size_category_))
+            0.181818 (and (done_port_placement) (location omental) (location periappendiceal) (severity dense) (size_category moderate))
+          )
+        )
+        (when (and (= ?port_size v_5mm) (= ?location suprapubic))
+          (probabilistic
+            0.924786 (and (done_port_placement))
+            0.045299 (and (done_port_placement) (approach_type laparoscopic))
+            0.016239 (and (done_port_placement) (status_description inflamed) (status_description nonperforated))
+            0.013675 (and (done_port_placement) (approach_type laparoscopic) (status_description inflamed) (status_description nonperforated))
+          )
+        )
+        (when (and (= ?port_size v_5mm) (= ?location supraumbilical))
+          (probabilistic
+            1 (and (done_port_placement))
+          )
+        )
+        (when (and (= ?port_size v_5mm) (= ?location umbilical))
+          (probabilistic
+            0.8 (and (done_port_placement))
+            0.133333 (and (done_port_placement) (approach_type laparoscopic))
+            0.066667 (and (done_port_placement) (contamination_type serous) (extent localized) (feature edematous) (feature friable) (feature injected) (status_description inflamed))
+          )
+        )
+        (when (and (= ?port_size v_5mm) (= ?location umbilicus))
+          (probabilistic
+            0.860465 (and (done_port_placement))
+            0.046512 (and (done_port_placement) (approach_type laparoscopic))
+            0.046512 (and (done_port_placement) (approach_type laparoscopic) (diagnosis_type acute_appendicitis))
+            0.046512 (and (done_port_placement) (diagnosis_type acute_appendicitis))
+          )
+        )
+        (when (and (= ?port_size v_5mm) (= ?location unknown_location))
+          (probabilistic
+            1 (and (done_port_placement) (diagnosis_type acute_appendicitis))
+          )
+        )
+        (when (and (= ?port_size v_5mm) (= ?location v__unknown_location_))
+          (probabilistic
+            0.519231 (and (done_port_placement))
+            0.153846 (and (done_port_placement) (approach_type laparoscopic) (diagnosis_type acute_appendicitis))
+            0.076923 (and (done_port_placement) (approach_type laparoscopic))
+            0.057692 (and (done_port_placement) (diagnosis_type acute_appendicitis))
+            0.038462 (and (done_port_placement) (anatomical_location retrocecal) (approach_type laparoscopic) (diagnosis_type acute_appendicitis))
+            0.038462 (and (done_port_placement) (anatomical_location retrocecal) (approach_type laparoscopic) (diagnosis_type acute_appendicitis) (location v__unknown_location_) (size_category small))
+            0.038462 (and (done_port_placement) (approach_type laparoscopic) (contamination_type purulent) (diagnosis_type perforated_appendicitis) (extent diffuse))
+            0.038462 (and (done_port_placement) (approach_type laparoscopic) (diagnosis_type acute_appendicitis) (feature edematous) (feature erythematous))
+            0.038462 (and (done_port_placement) (location v__unknown_location_) (severity moderate))
+          )
+        )
+        (when (and (= ?port_size v_5mm) (= ?location v__unknown_location_1_))
+          (probabilistic
+            1 (and (done_port_placement))
+          )
+        )
+        (when (and (= ?port_size v_5mm) (= ?location v__unknown_location_4_))
+          (probabilistic
+            1 (and (done_port_placement))
+          )
+        )
+        (when (and (= ?port_size v_8_French) (= ?location left_anterolateral_chest))
+          (probabilistic
+            1 (and (done_port_placement))
+          )
+        )
+        (when (and (= ?port_size v_8mm) (= ?location llq))
+          (probabilistic
+            1 (and (done_port_placement))
+          )
+        )
+        (when (and (= ?port_size v_8mm) (= ?location umbilical))
+          (probabilistic
+            1 (and (done_port_placement))
+          )
+        )
+        (when (and (= ?port_size v__unknown_port_size_) (= ?location infraumbilical))
+          (probabilistic
+            1 (and (done_port_placement))
+          )
+        )
+        (when (and (= ?port_size v__unknown_port_size_) (= ?location llq))
+          (probabilistic
+            0.4 (and (done_port_placement))
+            0.24 (and (done_port_placement) (approach_type laparoscopic))
+            0.12 (and (done_port_placement) (status_description inflamed))
+            0.08 (and (done_port_placement) (approach_type open) (status_description inflamed))
+            0.08 (and (done_port_placement) (location generalized) (severity dense))
+            0.08 (and (done_port_placement) (status_description normal))
+          )
+        )
+        (when (and (= ?port_size v__unknown_port_size_) (= ?location lower_midline))
+          (probabilistic
+            0.5 (and (done_port_placement))
+            0.5 (and (done_port_placement) (contamination_type serous) (extent localized) (feature edematous) (location omental) (severity mild))
+          )
+        )
+        (when (and (= ?port_size v__unknown_port_size_) (= ?location ruq))
+          (probabilistic
+            1 (and (done_port_placement))
+          )
+        )
+        (when (and (= ?port_size v__unknown_port_size_) (= ?location suprapubic))
+          (probabilistic
+            0.75 (and (done_port_placement))
+            0.25 (and (done_port_placement) (approach_type laparoscopic))
+          )
+        )
+        (when (and (= ?port_size v__unknown_port_size_) (= ?location supraumbilical))
+          (probabilistic
+            1 (and (done_port_placement))
+          )
+        )
+        (when (and (= ?port_size v__unknown_port_size_) (= ?location umbilical))
+          (probabilistic
+            1 (and (done_port_placement))
+          )
+        )
+        (when (and (= ?port_size v__unknown_port_size_) (= ?location umbilicus))
+          (probabilistic
+            0.333333 (and (done_port_placement))
+            0.333333 (and (done_port_placement) (approach_type laparoscopic))
+            0.333333 (and (done_port_placement) (certainty confirmed) (feature edematous) (feature erythematous) (location pelvic))
+          )
+        )
+        (when (and (= ?port_size v__unknown_port_size_) (= ?location v__unknown_location_))
+          (probabilistic
+            1 (and (done_port_placement))
+          )
+        )
+        (when (not (or (and (= ?port_size unknown) (= ?location llq)) (and (= ?port_size unknown) (= ?location rlq)) (and (= ?port_size unknown) (= ?location suprapubic)) (and (= ?port_size unknown_port_size) (= ?location infraumbilical)) (and (= ?port_size unknown_port_size) (= ?location llq)) (and (= ?port_size unknown_port_size) (= ?location luq)) (and (= ?port_size unknown_port_size) (= ?location suprapubic)) (and (= ?port_size unknown_port_size) (= ?location umbilical)) (and (= ?port_size unknown_port_size) (= ?location umbilicus)) (and (= ?port_size unknown_port_size) (= ?location unknown_location)) (and (= ?port_size unspecified) (= ?location llq)) (and (= ?port_size v_10_12) (= ?location infraumbilical)) (and (= ?port_size v_10_12_Versiport) (= ?location infraumbilical)) (and (= ?port_size v_10mm) (= ?location abdomen)) (and (= ?port_size v_10mm) (= ?location infraumbilical)) (and (= ?port_size v_10mm) (= ?location llq)) (and (= ?port_size v_10mm) (= ?location lower_midline)) (and (= ?port_size v_10mm) (= ?location ruq)) (and (= ?port_size v_10mm) (= ?location suprapubic)) (and (= ?port_size v_10mm) (= ?location umbilical)) (and (= ?port_size v_10mm) (= ?location umbilicus)) (and (= ?port_size v_10mm) (= ?location v__unknown_location_)) (and (= ?port_size v_10mm) (= ?location v__unknown_location_2_)) (and (= ?port_size v_12mm) (= ?location infraumbilical)) (and (= ?port_size v_12mm) (= ?location subumbilical)) (and (= ?port_size v_12mm) (= ?location suprapubic)) (and (= ?port_size v_12mm) (= ?location supraumbilical)) (and (= ?port_size v_12mm) (= ?location umbilical)) (and (= ?port_size v_12mm) (= ?location umbilicus)) (and (= ?port_size v_12mm) (= ?location unknown_location)) (and (= ?port_size v_12mm) (= ?location v__unknown_location_)) (and (= ?port_size v_12mm) (= ?location v__unknown_location_3_)) (and (= ?port_size v_12mm) (= ?location v__unknown_location_5_)) (and (= ?port_size v_2cm) (= ?location fascia)) (and (= ?port_size v_3mm) (= ?location llq)) (and (= ?port_size v_3mm) (= ?location suprapubic)) (and (= ?port_size v_5mm) (= ?location abdomen)) (and (= ?port_size v_5mm) (= ?location bladder_fold)) (and (= ?port_size v_5mm) (= ?location epigastric)) (and (= ?port_size v_5mm) (= ?location foam_base)) (and (= ?port_size v_5mm) (= ?location infraumbilical)) (and (= ?port_size v_5mm) (= ?location left)) (and (= ?port_size v_5mm) (= ?location left_upper_quadrant)) (and (= ?port_size v_5mm) (= ?location llq)) (and (= ?port_size v_5mm) (= ?location lower_midline)) (and (= ?port_size v_5mm) (= ?location lower_quadrants)) (and (= ?port_size v_5mm) (= ?location luq)) (and (= ?port_size v_5mm) (= ?location midline)) (and (= ?port_size v_5mm) (= ?location midline_lower_abdominal)) (and (= ?port_size v_5mm) (= ?location right)) (and (= ?port_size v_5mm) (= ?location rlq)) (and (= ?port_size v_5mm) (= ?location ruq)) (and (= ?port_size v_5mm) (= ?location suprapubic)) (and (= ?port_size v_5mm) (= ?location supraumbilical)) (and (= ?port_size v_5mm) (= ?location umbilical)) (and (= ?port_size v_5mm) (= ?location umbilicus)) (and (= ?port_size v_5mm) (= ?location unknown_location)) (and (= ?port_size v_5mm) (= ?location v__unknown_location_)) (and (= ?port_size v_5mm) (= ?location v__unknown_location_1_)) (and (= ?port_size v_5mm) (= ?location v__unknown_location_4_)) (and (= ?port_size v_8_French) (= ?location left_anterolateral_chest)) (and (= ?port_size v_8mm) (= ?location llq)) (and (= ?port_size v_8mm) (= ?location umbilical)) (and (= ?port_size v__unknown_port_size_) (= ?location infraumbilical)) (and (= ?port_size v__unknown_port_size_) (= ?location llq)) (and (= ?port_size v__unknown_port_size_) (= ?location lower_midline)) (and (= ?port_size v__unknown_port_size_) (= ?location ruq)) (and (= ?port_size v__unknown_port_size_) (= ?location suprapubic)) (and (= ?port_size v__unknown_port_size_) (= ?location supraumbilical)) (and (= ?port_size v__unknown_port_size_) (= ?location umbilical)) (and (= ?port_size v__unknown_port_size_) (= ?location umbilicus)) (and (= ?port_size v__unknown_port_size_) (= ?location v__unknown_location_))))
+          (probabilistic
+            0.794977 (and (done_port_placement))
+            0.17422 (and (done_port_placement) (approach_type laparoscopic))
+            0.01805 (and (done_port_placement) (approach_type laparoscopic) (diagnosis_type acute_appendicitis))
+            0.012753 (and (done_port_placement) (diagnosis_type acute_appendicitis))
+          )
+        )
+      )
+  )
+  (:action specimen_retrieval
+    :parameters (?technique ?bag_used ?obs_anatomical_location ?obs_contamination_type ?obs_extent ?obs_feature ?obs_location ?obs_pathology_type ?obs_severity ?obs_size_category ?obs_source ?obs_status_description ?obs_volume_category)
+    :precondition
+  (and
+    (done_appendix_removed)
+  )
+    :effect
+      (and
+        (when (and (= ?technique bag) (= ?bag_used yes))
+          (probabilistic
+            1 (and (done_specimen_retrieval))
+          )
+        )
+        (when (and (= ?technique direct) (= ?bag_used no))
+          (probabilistic
+            0.757576 (and (done_specimen_retrieval))
+            0.060606 (and (done_specimen_retrieval) (contamination_type purulent) (extent localized))
+            0.060606 (and (done_specimen_retrieval) (location pelvic) (severity mild))
+            0.060606 (and (done_specimen_retrieval) (location periappendiceal) (size_category unknown_size_category))
+            0.060606 (and (done_specimen_retrieval) (pathology_type ovarian_pathology))
+          )
+        )
+        (when (and (= ?technique direct) (= ?bag_used yes))
+          (probabilistic
+            1 (and (done_specimen_retrieval))
+          )
+        )
+        (when (and (= ?technique endobag) (= ?bag_used yes))
+          (probabilistic
+            1 (and (done_specimen_retrieval))
+          )
+        )
+        (when (not (or (and (= ?technique bag) (= ?bag_used yes)) (and (= ?technique direct) (= ?bag_used no)) (and (= ?technique direct) (= ?bag_used yes)) (and (= ?technique endobag) (= ?bag_used yes))))
+          (probabilistic
+            1 (and (done_specimen_retrieval))
+          )
+        )
+      )
+  )
+  (:action specimen_sent
+    :parameters (?destination ?obs_contamination_type ?obs_diagnosis_type ?obs_extent ?obs_location ?obs_pathology_type ?obs_severity ?obs_source ?obs_status_description ?obs_volume_category)
+    :precondition
+  (and
+    (done_specimen_retrieval)
+    (or
+      (contamination_type ?obs_contamination_type)
+      (extent ?obs_extent)
+      (volume_category ?obs_volume_category)
+      (pathology_type ?obs_pathology_type)
+      (severity ?obs_severity)
+      (source ?obs_source)
+      (location ?obs_location)
+      (diagnosis_type ?obs_diagnosis_type)
+      (status_description ?obs_status_description)
+      (done_appendix_removed)
+    )
+  )
+    :effect
+      (and
+        (when (= ?destination microbiology)
+          (probabilistic
+            0.5 (and (done_specimen_sent))
+            0.5 (and (done_specimen_sent) (volume_category minimal))
+          )
+        )
+        (when (= ?destination pathology)
+          (probabilistic
+            1 (and (done_specimen_sent))
+          )
+        )
+        (when (not (or (= ?destination microbiology) (= ?destination pathology)))
+          (probabilistic
+            0.988827 (and (done_specimen_sent))
+            0.011173 (and (done_specimen_sent) (volume_category minimal))
+          )
+        )
+      )
+  )
+  (:action stapler_used
+    :parameters (?stapler_type ?purpose ?obs_anatomical_location ?obs_approach_type ?obs_certainty ?obs_contamination_type ?obs_diagnosis_type ?obs_extent ?obs_feature ?obs_location ?obs_pathology_type ?obs_severity ?obs_size_category ?obs_status_description)
+    :precondition (and
+  (done_port_placement)
+  (or
+    (done_specimen_retrieval)
+    (done_stump_treatment)
+    (done_appendix_base_secured)
+    (done_appendix_transected)
+    (done_mesoappendix_divided)
+    (done_structure_mobilized)
+    (done_vessel_controlled)
+    (done_incision_made)
+    (done_antibiotic_administered)
+    (status_description ?obs_status_description)
+    (feature ?obs_feature)
+    (approach_type ?obs_approach_type)
+    (and (contamination_type ?obs_contamination_type) (extent ?obs_extent))
+    (pathology_type ?obs_pathology_type)
+    (and (location ?obs_location) (size_category ?obs_size_category))
+    (and (certainty ?obs_certainty) (location ?obs_location))
+    (diagnosis_type ?obs_diagnosis_type)
+    (anatomical_location ?obs_anatomical_location)
+    (and (location ?obs_location) (severity ?obs_severity))
+  )
+)
+    :effect
+      (and
+        (when (and (= ?stapler_type endo_stapler) (= ?purpose appendix_base_secured))
+          (probabilistic
+            1 (and (done_stapler_used) (finished))
+          )
+        )
+        (when (and (= ?stapler_type endo_stapler) (= ?purpose base_control))
+          (probabilistic
+            1 (and (done_stapler_used) (finished))
+          )
+        )
+        (when (and (= ?stapler_type endo_stapler) (= ?purpose mesoappendix_division))
+          (probabilistic
+            1 (and (done_stapler_used) (finished))
+          )
+        )
+        (when (and (= ?stapler_type endo_stapler) (= ?purpose resection))
+          (probabilistic
+            1 (and (done_stapler_used) (finished))
+          )
+        )
+        (when (and (= ?stapler_type endoloop) (= ?purpose appendix_base_secured))
+          (probabilistic
+            1 (and (done_stapler_used) (finished))
+          )
+        )
+        (when (and (= ?stapler_type endoscope) (= ?purpose resection))
+          (probabilistic
+            1 (and (done_stapler_used) (finished))
+          )
+        )
+        (when (and (= ?stapler_type endoscopic) (= ?purpose appendix_removal))
+          (probabilistic
+            1 (and (done_stapler_used) (finished))
+          )
+        )
+        (when (and (= ?stapler_type endoscopic) (= ?purpose dissection))
+          (probabilistic
+            1 (and (done_stapler_used) (finished))
+          )
+        )
+        (when (and (= ?stapler_type endoscopic) (= ?purpose removal))
+          (probabilistic
+            1 (and (done_stapler_used) (finished))
+          )
+        )
+        (when (and (= ?stapler_type endoscopic) (= ?purpose resection))
+          (probabilistic
+            1 (and (done_stapler_used) (finished))
+          )
+        )
+        (when (and (= ?stapler_type endoscopic) (= ?purpose unknown_purpose))
+          (probabilistic
+            1 (and (done_stapler_used) (finished))
+          )
+        )
+        (when (and (= ?stapler_type gia) (= ?purpose bowel_division))
+          (probabilistic
+            1 (and (done_stapler_used) (finished))
+          )
+        )
+        (when (and (= ?stapler_type linear_cutter) (= ?purpose appendix_base_secured))
+          (probabilistic
+            1 (and (done_stapler_used) (finished))
+          )
+        )
+        (when (and (= ?stapler_type linear_cutter) (= ?purpose appendix_removal))
+          (probabilistic
+            1 (and (done_stapler_used) (finished))
+          )
+        )
+        (when (and (= ?stapler_type linear_cutter) (= ?purpose appendix_resection))
+          (probabilistic
+            1 (and (done_stapler_used) (finished))
+          )
+        )
+        (when (and (= ?stapler_type linear_cutter) (= ?purpose base_control))
+          (probabilistic
+            1 (and (done_stapler_used) (finished))
+          )
+        )
+        (when (and (= ?stapler_type linear_cutter) (= ?purpose biopsy))
+          (probabilistic
+            1 (and (done_stapler_used) (finished))
+          )
+        )
+        (when (and (= ?stapler_type linear_cutter) (= ?purpose bowel_division))
+          (probabilistic
+            1 (and (done_stapler_used) (finished))
+          )
+        )
+        (when (and (= ?stapler_type linear_cutter) (= ?purpose closure))
+          (probabilistic
+            1 (and (done_stapler_used) (finished))
+          )
+        )
+        (when (and (= ?stapler_type linear_cutter) (= ?purpose dissection))
+          (probabilistic
+            1 (and (done_stapler_used) (finished))
+          )
+        )
+        (when (and (= ?stapler_type linear_cutter) (= ?purpose mesentery))
+          (probabilistic
+            1 (and (done_stapler_used) (finished))
+          )
+        )
+        (when (and (= ?stapler_type linear_cutter) (= ?purpose mesoappendix_divided))
+          (probabilistic
+            1 (and (done_stapler_used) (finished))
+          )
+        )
+        (when (and (= ?stapler_type linear_cutter) (= ?purpose mesoappendix_division))
+          (probabilistic
+            0.5 (and (done_stapler_used) (finished))
+            0.5 (and (done_stapler_used) (severity minimal) (source stable_line) (finished))
+          )
+        )
+        (when (and (= ?stapler_type linear_cutter) (= ?purpose purpose_unknown))
+          (probabilistic
+            1 (and (done_stapler_used) (finished))
+          )
+        )
+        (when (and (= ?stapler_type linear_cutter) (= ?purpose removal))
+          (probabilistic
+            1 (and (done_stapler_used) (finished))
+          )
+        )
+        (when (and (= ?stapler_type linear_cutter) (= ?purpose resection))
+          (probabilistic
+            1 (and (done_stapler_used) (finished))
+          )
+        )
+        (when (and (= ?stapler_type stapler) (= ?purpose appendectomy))
+          (probabilistic
+            1 (and (done_stapler_used) (finished))
+          )
+        )
+        (when (and (= ?stapler_type stapler) (= ?purpose appendix_base))
+          (probabilistic
+            1 (and (done_stapler_used) (finished))
+          )
+        )
+        (when (and (= ?stapler_type stapler) (= ?purpose appendix_base_secured))
+          (probabilistic
+            0.954545 (and (done_stapler_used) (finished))
+            0.045455 (and (done_stapler_used) (feature friable) (feature necrotic) (finished))
+          )
+        )
+        (when (and (= ?stapler_type stapler) (= ?purpose appendix_removal))
+          (probabilistic
+            1 (and (done_stapler_used) (finished))
+          )
+        )
+        (when (and (= ?stapler_type stapler) (= ?purpose base_control))
+          (probabilistic
+            0.882353 (and (done_stapler_used) (finished))
+            0.117647 (and (done_stapler_used) (pathology_type adenopathy) (pathology_type normal_liver) (pathology_type normal_ovarian_structures) (pathology_type normal_spleen) (finished))
+          )
+        )
+        (when (and (= ?stapler_type stapler) (= ?purpose base_division))
+          (probabilistic
+            1 (and (done_stapler_used) (finished))
+          )
+        )
+        (when (and (= ?stapler_type stapler) (= ?purpose bowel_division))
+          (probabilistic
+            1 (and (done_stapler_used) (finished))
+          )
+        )
+        (when (and (= ?stapler_type stapler) (= ?purpose closure))
+          (probabilistic
+            1 (and (done_stapler_used) (finished))
+          )
+        )
+        (when (and (= ?stapler_type stapler) (= ?purpose mesoappendix))
+          (probabilistic
+            1 (and (done_stapler_used) (finished))
+          )
+        )
+        (when (and (= ?stapler_type stapler) (= ?purpose mesoappendix_divided))
+          (probabilistic
+            1 (and (done_stapler_used) (finished))
+          )
+        )
+        (when (and (= ?stapler_type stapler) (= ?purpose mesoappendix_division))
+          (probabilistic
+            1 (and (done_stapler_used) (finished))
+          )
+        )
+        (when (and (= ?stapler_type stapler) (= ?purpose purpose))
+          (probabilistic
+            1 (and (done_stapler_used) (finished))
+          )
+        )
+        (when (and (= ?stapler_type stapler) (= ?purpose removal))
+          (probabilistic
+            1 (and (done_stapler_used) (finished))
+          )
+        )
+        (when (and (= ?stapler_type stapler) (= ?purpose resection))
+          (probabilistic
+            1 (and (done_stapler_used) (finished))
+          )
+        )
+        (when (and (= ?stapler_type stapler) (= ?purpose separation))
+          (probabilistic
+            1 (and (done_stapler_used) (finished))
+          )
+        )
+        (when (and (= ?stapler_type stapler) (= ?purpose v__unknown_purpose_))
+          (probabilistic
+            1 (and (done_stapler_used) (finished))
+          )
+        )
+        (when (and (= ?stapler_type ta) (= ?purpose appendiceal_base_division))
+          (probabilistic
+            1 (and (done_stapler_used) (finished))
+          )
+        )
+        (when (and (= ?stapler_type ta) (= ?purpose appendix_base))
+          (probabilistic
+            1 (and (done_stapler_used) (finished))
+          )
+        )
+        (when (and (= ?stapler_type ta) (= ?purpose appendix_base_division))
+          (probabilistic
+            1 (and (done_stapler_used) (finished))
+          )
+        )
+        (when (and (= ?stapler_type ta) (= ?purpose appendix_base_secured))
+          (probabilistic
+            1 (and (done_stapler_used) (finished))
+          )
+        )
+        (when (and (= ?stapler_type ta) (= ?purpose appendix_division))
+          (probabilistic
+            1 (and (done_stapler_used) (finished))
+          )
+        )
+        (when (and (= ?stapler_type ta) (= ?purpose appendix_transected))
+          (probabilistic
+            1 (and (done_stapler_used) (finished))
+          )
+        )
+        (when (and (= ?stapler_type ta) (= ?purpose base_control))
+          (probabilistic
+            1 (and (done_stapler_used) (finished))
+          )
+        )
+        (when (and (= ?stapler_type ta) (= ?purpose base_securing))
+          (probabilistic
+            1 (and (done_stapler_used) (finished))
+          )
+        )
+        (when (and (= ?stapler_type ta) (= ?purpose bowel_division))
+          (probabilistic
+            1 (and (done_stapler_used) (finished))
+          )
+        )
+        (when (and (= ?stapler_type ta) (= ?purpose closure))
+          (probabilistic
+            1 (and (done_stapler_used) (finished))
+          )
+        )
+        (when (and (= ?stapler_type ta) (= ?purpose mesoappendix))
+          (probabilistic
+            1 (and (done_stapler_used) (finished))
+          )
+        )
+        (when (and (= ?stapler_type ta) (= ?purpose mesoappendix_divided))
+          (probabilistic
+            1 (and (done_stapler_used) (finished))
+          )
+        )
+        (when (and (= ?stapler_type ta) (= ?purpose mesoappendix_division))
+          (probabilistic
+            1 (and (done_stapler_used) (finished))
+          )
+        )
+        (when (and (= ?stapler_type ta) (= ?purpose purpose))
+          (probabilistic
+            1 (and (done_stapler_used) (finished))
+          )
+        )
+        (when (and (= ?stapler_type ta) (= ?purpose v__unknown_purpose_))
+          (probabilistic
+            1 (and (done_stapler_used) (finished))
+          )
+        )
+        (when (and (= ?stapler_type unknown_stapler_type) (= ?purpose anastomosis))
+          (probabilistic
+            1 (and (done_stapler_used) (finished))
+          )
+        )
+        (when (and (= ?stapler_type unknown_stapler_type) (= ?purpose appendiceal_transection))
+          (probabilistic
+            1 (and (done_stapler_used) (finished))
+          )
+        )
+        (when (and (= ?stapler_type unknown_stapler_type) (= ?purpose appendix_base_secured))
+          (probabilistic
+            0.851852 (and (done_stapler_used) (finished))
+            0.074074 (and (done_stapler_used) (contamination_type purulent) (extent diffuse) (finished))
+            0.074074 (and (done_stapler_used) (contamination_type purulent) (extent localized) (status_description perforated) (finished))
+          )
+        )
+        (when (and (= ?stapler_type unknown_stapler_type) (= ?purpose appendix_base_securing))
+          (probabilistic
+            1 (and (done_stapler_used) (finished))
+          )
+        )
+        (when (and (= ?stapler_type unknown_stapler_type) (= ?purpose appendix_removal))
+          (probabilistic
+            0.684211 (and (done_stapler_used) (finished))
+            0.105263 (and (done_stapler_used) (feature firm) (status_description normal) (finished))
+            0.105263 (and (done_stapler_used) (pathology_type omental_pathology) (finished))
+            0.105263 (and (done_stapler_used) (pathology_type ovarian_pathology) (finished))
+          )
+        )
+        (when (and (= ?stapler_type unknown_stapler_type) (= ?purpose bowel_division))
+          (probabilistic
+            1 (and (done_stapler_used) (finished))
+          )
+        )
+        (when (and (= ?stapler_type unknown_stapler_type) (= ?purpose mesoappendix_division))
+          (probabilistic
+            1 (and (done_stapler_used) (finished))
+          )
+        )
+        (when (and (= ?stapler_type unknown_stapler_type) (= ?purpose omental_removal))
+          (probabilistic
+            1 (and (done_stapler_used) (finished))
+          )
+        )
+        (when (and (= ?stapler_type unknown_stapler_type) (= ?purpose removal))
+          (probabilistic
+            1 (and (done_stapler_used) (finished))
+          )
+        )
+        (when (and (= ?stapler_type unknown_stapler_type) (= ?purpose resection))
+          (probabilistic
+            0.925926 (and (done_stapler_used) (finished))
+            0.074074 (and (done_stapler_used) (pathology_type diverticula) (pathology_type fecalith) (finished))
+          )
+        )
+        (when (and (= ?stapler_type unknown_stapler_type) (= ?purpose unknown_purpose))
+          (probabilistic
+            0.5 (and (done_stapler_used) (finished))
+            0.5 (and (done_stapler_used) (pathology_type normal) (finished))
+          )
+        )
+        (when (and (= ?stapler_type unknown_type) (= ?purpose resection))
+          (probabilistic
+            1 (and (done_stapler_used) (finished))
+          )
+        )
+        (when (and (= ?stapler_type v__unknown_stapler_type_) (= ?purpose appendix_base_secured))
+          (probabilistic
+            1 (and (done_stapler_used) (finished))
+          )
+        )
+        (when (and (= ?stapler_type v__unknown_stapler_type_) (= ?purpose appendix_removal))
+          (probabilistic
+            1 (and (done_stapler_used) (finished))
+          )
+        )
+        (when (and (= ?stapler_type v__unknown_stapler_type_) (= ?purpose appendix_transection))
+          (probabilistic
+            1 (and (done_stapler_used) (finished))
+          )
+        )
+        (when (and (= ?stapler_type v__unknown_stapler_type_) (= ?purpose base))
+          (probabilistic
+            1 (and (done_stapler_used) (finished))
+          )
+        )
+        (when (and (= ?stapler_type v__unknown_stapler_type_) (= ?purpose base_control))
+          (probabilistic
+            1 (and (done_stapler_used) (finished))
+          )
+        )
+        (when (and (= ?stapler_type v__unknown_stapler_type_) (= ?purpose bowel_division))
+          (probabilistic
+            1 (and (done_stapler_used) (finished))
+          )
+        )
+        (when (and (= ?stapler_type v__unknown_stapler_type_) (= ?purpose mesoappendix_division))
+          (probabilistic
+            1 (and (done_stapler_used) (finished))
+          )
+        )
+        (when (and (= ?stapler_type v__unknown_stapler_type_) (= ?purpose staple_the_base))
+          (probabilistic
+            1 (and (done_stapler_used) (finished))
+          )
+        )
+        (when (and (= ?stapler_type v__unknown_stapler_type_) (= ?purpose v__unknown_purpose_))
+          (probabilistic
+            1 (and (done_stapler_used) (finished))
+          )
+        )
+        (when (and (= ?stapler_type vascular_endo_stapler) (= ?purpose resection))
+          (probabilistic
+            1 (and (done_stapler_used) (finished))
+          )
+        )
+        (when (not (or (and (= ?stapler_type endo_stapler) (= ?purpose appendix_base_secured)) (and (= ?stapler_type endo_stapler) (= ?purpose base_control)) (and (= ?stapler_type endo_stapler) (= ?purpose mesoappendix_division)) (and (= ?stapler_type endo_stapler) (= ?purpose resection)) (and (= ?stapler_type endoloop) (= ?purpose appendix_base_secured)) (and (= ?stapler_type endoscope) (= ?purpose resection)) (and (= ?stapler_type endoscopic) (= ?purpose appendix_removal)) (and (= ?stapler_type endoscopic) (= ?purpose dissection)) (and (= ?stapler_type endoscopic) (= ?purpose removal)) (and (= ?stapler_type endoscopic) (= ?purpose resection)) (and (= ?stapler_type endoscopic) (= ?purpose unknown_purpose)) (and (= ?stapler_type gia) (= ?purpose bowel_division)) (and (= ?stapler_type linear_cutter) (= ?purpose appendix_base_secured)) (and (= ?stapler_type linear_cutter) (= ?purpose appendix_removal)) (and (= ?stapler_type linear_cutter) (= ?purpose appendix_resection)) (and (= ?stapler_type linear_cutter) (= ?purpose base_control)) (and (= ?stapler_type linear_cutter) (= ?purpose biopsy)) (and (= ?stapler_type linear_cutter) (= ?purpose bowel_division)) (and (= ?stapler_type linear_cutter) (= ?purpose closure)) (and (= ?stapler_type linear_cutter) (= ?purpose dissection)) (and (= ?stapler_type linear_cutter) (= ?purpose mesentery)) (and (= ?stapler_type linear_cutter) (= ?purpose mesoappendix_divided)) (and (= ?stapler_type linear_cutter) (= ?purpose mesoappendix_division)) (and (= ?stapler_type linear_cutter) (= ?purpose purpose_unknown)) (and (= ?stapler_type linear_cutter) (= ?purpose removal)) (and (= ?stapler_type linear_cutter) (= ?purpose resection)) (and (= ?stapler_type stapler) (= ?purpose appendectomy)) (and (= ?stapler_type stapler) (= ?purpose appendix_base)) (and (= ?stapler_type stapler) (= ?purpose appendix_base_secured)) (and (= ?stapler_type stapler) (= ?purpose appendix_removal)) (and (= ?stapler_type stapler) (= ?purpose base_control)) (and (= ?stapler_type stapler) (= ?purpose base_division)) (and (= ?stapler_type stapler) (= ?purpose bowel_division)) (and (= ?stapler_type stapler) (= ?purpose closure)) (and (= ?stapler_type stapler) (= ?purpose mesoappendix)) (and (= ?stapler_type stapler) (= ?purpose mesoappendix_divided)) (and (= ?stapler_type stapler) (= ?purpose mesoappendix_division)) (and (= ?stapler_type stapler) (= ?purpose purpose)) (and (= ?stapler_type stapler) (= ?purpose removal)) (and (= ?stapler_type stapler) (= ?purpose resection)) (and (= ?stapler_type stapler) (= ?purpose separation)) (and (= ?stapler_type stapler) (= ?purpose v__unknown_purpose_)) (and (= ?stapler_type ta) (= ?purpose appendiceal_base_division)) (and (= ?stapler_type ta) (= ?purpose appendix_base)) (and (= ?stapler_type ta) (= ?purpose appendix_base_division)) (and (= ?stapler_type ta) (= ?purpose appendix_base_secured)) (and (= ?stapler_type ta) (= ?purpose appendix_division)) (and (= ?stapler_type ta) (= ?purpose appendix_transected)) (and (= ?stapler_type ta) (= ?purpose base_control)) (and (= ?stapler_type ta) (= ?purpose base_securing)) (and (= ?stapler_type ta) (= ?purpose bowel_division)) (and (= ?stapler_type ta) (= ?purpose closure)) (and (= ?stapler_type ta) (= ?purpose mesoappendix)) (and (= ?stapler_type ta) (= ?purpose mesoappendix_divided)) (and (= ?stapler_type ta) (= ?purpose mesoappendix_division)) (and (= ?stapler_type ta) (= ?purpose purpose)) (and (= ?stapler_type ta) (= ?purpose v__unknown_purpose_)) (and (= ?stapler_type unknown_stapler_type) (= ?purpose anastomosis)) (and (= ?stapler_type unknown_stapler_type) (= ?purpose appendiceal_transection)) (and (= ?stapler_type unknown_stapler_type) (= ?purpose appendix_base_secured)) (and (= ?stapler_type unknown_stapler_type) (= ?purpose appendix_base_securing)) (and (= ?stapler_type unknown_stapler_type) (= ?purpose appendix_removal)) (and (= ?stapler_type unknown_stapler_type) (= ?purpose bowel_division)) (and (= ?stapler_type unknown_stapler_type) (= ?purpose mesoappendix_division)) (and (= ?stapler_type unknown_stapler_type) (= ?purpose omental_removal)) (and (= ?stapler_type unknown_stapler_type) (= ?purpose removal)) (and (= ?stapler_type unknown_stapler_type) (= ?purpose resection)) (and (= ?stapler_type unknown_stapler_type) (= ?purpose unknown_purpose)) (and (= ?stapler_type unknown_type) (= ?purpose resection)) (and (= ?stapler_type v__unknown_stapler_type_) (= ?purpose appendix_base_secured)) (and (= ?stapler_type v__unknown_stapler_type_) (= ?purpose appendix_removal)) (and (= ?stapler_type v__unknown_stapler_type_) (= ?purpose appendix_transection)) (and (= ?stapler_type v__unknown_stapler_type_) (= ?purpose base)) (and (= ?stapler_type v__unknown_stapler_type_) (= ?purpose base_control)) (and (= ?stapler_type v__unknown_stapler_type_) (= ?purpose bowel_division)) (and (= ?stapler_type v__unknown_stapler_type_) (= ?purpose mesoappendix_division)) (and (= ?stapler_type v__unknown_stapler_type_) (= ?purpose staple_the_base)) (and (= ?stapler_type v__unknown_stapler_type_) (= ?purpose v__unknown_purpose_)) (and (= ?stapler_type vascular_endo_stapler) (= ?purpose resection))))
+          (probabilistic
+            1 (and (done_stapler_used) (finished))
+          )
+        )
+      )
+  )
+  (:action structure_mobilized
+    :parameters (?structure ?obs_anatomical_location ?obs_approach_type ?obs_certainty ?obs_contamination_type ?obs_diagnosis_type ?obs_extent ?obs_extent_category ?obs_feature ?obs_finding_type ?obs_location ?obs_pathology_type ?obs_severity ?obs_size_category ?obs_source ?obs_status_description)
+    :precondition (and (or (structure_mobilized ?structure) (approach_type ?obs_approach_type) (status_description ?obs_status_description) (and (location ?obs_location) (severity ?obs_severity)) (diagnosis_type ?obs_diagnosis_type) (and (contamination_type ?obs_contamination_type) (extent ?obs_extent)) (feature ?obs_feature) (pathology_type ?obs_pathology_type) (and (certainty ?obs_certainty) (location ?obs_location)) (and (location ?obs_location) (size_category ?obs_size_category)) (anatomical_location ?obs_anatomical_location) (and (finding_type ?obs_finding_type) (location ?obs_location)) (extent_category ?obs_extent_category) (and (severity ?obs_severity) (source ?obs_source))) (or (done_adhesiolysis_performed) (done_incision_made) (done_port_placement) (done_structure_mobilized)))
+    :effect
+      (and
+        (when (= ?structure abdomen)
+          (probabilistic
+            0.5 (and (done_structure_mobilized))
+            0.5 (and (done_structure_mobilized) (status_description inflamed) (status_description nonperforated))
+          )
+        )
+        (when (= ?structure anterior_abdominal_wall)
+          (probabilistic
+            1 (and (done_structure_mobilized))
+          )
+        )
+        (when (= ?structure appendix)
+          (probabilistic
+            0.887673 (and (done_structure_mobilized))
+            0.086406 (and (done_structure_mobilized) (status_description inflamed))
+            0.025922 (and (done_structure_mobilized) (status_description nonperforated))
+          )
+        )
+        (when (= ?structure ascending_colon)
+          (probabilistic
+            0.428571 (and (done_structure_mobilized))
+            0.285714 (and (done_structure_mobilized) (anatomical_location retrocecal))
+            0.285714 (and (done_structure_mobilized) (feature edematous) (feature friable) (feature inflamed) (feature injected) (status_description inflamed))
+          )
+        )
+        (when (= ?structure cecum)
+          (probabilistic
+            0.948944 (and (done_structure_mobilized))
+            0.021127 (and (done_structure_mobilized) (status_description inflamed))
+            0.015845 (and (done_structure_mobilized) (status_description gangrenous))
+            0.014085 (and (done_structure_mobilized) (feature erythematous))
+          )
+        )
+        (when (= ?structure colon)
+          (probabilistic
+            1 (and (done_structure_mobilized))
+          )
+        )
+        (when (= ?structure cyst)
+          (probabilistic
+            1 (and (done_structure_mobilized))
+          )
+        )
+        (when (= ?structure duodenum)
+          (probabilistic
+            1 (and (done_structure_mobilized))
+          )
+        )
+        (when (= ?structure fascia)
+          (probabilistic
+            1 (and (done_structure_mobilized))
+          )
+        )
+        (when (= ?structure gallbladder)
+          (probabilistic
+            1 (and (done_structure_mobilized))
+          )
+        )
+        (when (= ?structure liver)
+          (probabilistic
+            1 (and (done_structure_mobilized))
+          )
+        )
+        (when (= ?structure mesentery)
+          (probabilistic
+            1 (and (done_structure_mobilized))
+          )
+        )
+        (when (= ?structure mesoappendix)
+          (probabilistic
+            0.902299 (and (done_structure_mobilized))
+            0.017241 (and (done_structure_mobilized) (status_description inflamed) (status_description nonperforated))
+            0.011494 (and (done_structure_mobilized) (contamination_type fecal) (contamination_type purulent) (extent diffuse) (location tip) (size_category large))
+            0.011494 (and (done_structure_mobilized) (contamination_type purulent) (extent diffuse))
+            0.011494 (and (done_structure_mobilized) (feature covered_fibrin) (location body) (size_category moderate) (status_description inflamed) (status_description perforated))
+            0.011494 (and (done_structure_mobilized) (location base) (size_category moderate))
+            0.011494 (and (done_structure_mobilized) (location pelvic) (severity dense))
+            0.011494 (and (done_structure_mobilized) (location tip) (size_category small))
+            0.011494 (and (done_structure_mobilized) (status_description nonperforated))
+          )
+        )
+        (when (= ?structure midline_fascia)
+          (probabilistic
+            1 (and (done_structure_mobilized))
+          )
+        )
+        (when (= ?structure omentum)
+          (probabilistic
+            0.928 (and (done_structure_mobilized))
+            0.02 (and (done_structure_mobilized) (contamination_type purulent) (extent localized))
+            0.02 (and (done_structure_mobilized) (location omental) (severity moderate))
+            0.016 (and (done_structure_mobilized) (status_description gangrenous) (status_description inflamed))
+            0.016 (and (done_structure_mobilized) (status_description inflamed) (status_description nonperforated))
+          )
+        )
+        (when (= ?structure ovarian_tissue)
+          (probabilistic
+            1 (and (done_structure_mobilized))
+          )
+        )
+        (when (= ?structure ovary)
+          (probabilistic
+            1 (and (done_structure_mobilized) (contamination_type purulent) (extent localized))
+          )
+        )
+        (when (= ?structure peritoneal_cavity)
+          (probabilistic
+            1 (and (done_structure_mobilized))
+          )
+        )
+        (when (= ?structure peritoneum)
+          (probabilistic
+            0.5 (and (done_structure_mobilized))
+            0.5 (and (done_structure_mobilized) (location body) (pathology_type fecalith) (size_category small) (status_description gangrenous))
+          )
+        )
+        (when (= ?structure phlegmon)
+          (probabilistic
+            1 (and (done_structure_mobilized))
+          )
+        )
+        (when (= ?structure retroperitoneal_tissue)
+          (probabilistic
+            1 (and (done_structure_mobilized))
+          )
+        )
+        (when (= ?structure right_colon)
+          (probabilistic
+            1 (and (done_structure_mobilized))
+          )
+        )
+        (when (= ?structure right_hepatic_lobe)
+          (probabilistic
+            1 (and (done_structure_mobilized))
+          )
+        )
+        (when (= ?structure right_kidney)
+          (probabilistic
+            1 (and (done_structure_mobilized))
+          )
+        )
+        (when (= ?structure right_suprarenal_mass)
+          (probabilistic
+            1 (and (done_structure_mobilized))
+          )
+        )
+        (when (= ?structure small_bowel)
+          (probabilistic
+            0.555556 (and (done_structure_mobilized))
+            0.027778 (and (done_structure_mobilized) (anatomical_location retrocecal) (contamination_type purulent) (extent diffuse) (extent localized) (location interloop) (location pelvic) (size_category large) (size_category moderate))
+            0.027778 (and (done_structure_mobilized) (anatomical_location retrocecal) (location cecum) (severity dense))
+            0.027778 (and (done_structure_mobilized) (contamination_type fecal) (contamination_type purulent) (extent diffuse) (location pelvic) (severity mild))
+            0.027778 (and (done_structure_mobilized) (contamination_type purulent) (extent diffuse) (status_description perforated))
+            0.027778 (and (done_structure_mobilized) (contamination_type purulent) (extent localized) (location base) (size_category small) (status_description perforated))
+            0.027778 (and (done_structure_mobilized) (contamination_type purulent) (extent localized) (location base) (size_category v__unknown_size_category_) (status_description perforated))
+            0.027778 (and (done_structure_mobilized) (contamination_type serous) (extent localized) (feature friable) (location pelvic) (pathology_type fecalith) (pathology_type ovarian_pathology) (size_category moderate) (status_description necrotic))
+            0.027778 (and (done_structure_mobilized) (finding foreign_bodies_in_cecum) (injury_type enterotomy) (modality x_ray) (pathology_type fecalith) (structure small_bowel))
+            0.027778 (and (done_structure_mobilized) (location body) (size_category multiple) (status_description necrotic) (status_description perforated))
+            0.027778 (and (done_structure_mobilized) (location pelvic) (location rlq) (severity moderate))
+            0.027778 (and (done_structure_mobilized) (location pelvic) (severity moderate))
+            0.027778 (and (done_structure_mobilized) (location tip) (size_category small) (status_description perforated))
+            0.027778 (and (done_structure_mobilized) (pathology_type intussusception) (pathology_type meckel_diverticulum))
+            0.027778 (and (done_structure_mobilized) (status_description inflamed))
+            0.027778 (and (done_structure_mobilized) (status_description intact))
+            0.027778 (and (done_structure_mobilized) (status_description normal))
+          )
+        )
+        (when (= ?structure subcutaneous_tissues)
+          (probabilistic
+            1 (and (done_structure_mobilized))
+          )
+        )
+        (when (= ?structure transverse_colon)
+          (probabilistic
+            1 (and (done_structure_mobilized) (location bowel) (severity dense))
+          )
+        )
+        (when (= ?structure urachal_cord)
+          (probabilistic
+            1 (and (done_structure_mobilized))
+          )
+        )
+        (when (= ?structure viscera)
+          (probabilistic
+            1 (and (done_structure_mobilized))
+          )
+        )
+        (when (not (or (= ?structure abdomen) (= ?structure anterior_abdominal_wall) (= ?structure appendix) (= ?structure ascending_colon) (= ?structure cecum) (= ?structure colon) (= ?structure cyst) (= ?structure duodenum) (= ?structure fascia) (= ?structure gallbladder) (= ?structure liver) (= ?structure mesentery) (= ?structure mesoappendix) (= ?structure midline_fascia) (= ?structure omentum) (= ?structure ovarian_tissue) (= ?structure ovary) (= ?structure peritoneal_cavity) (= ?structure peritoneum) (= ?structure phlegmon) (= ?structure retroperitoneal_tissue) (= ?structure right_colon) (= ?structure right_hepatic_lobe) (= ?structure right_kidney) (= ?structure right_suprarenal_mass) (= ?structure small_bowel) (= ?structure subcutaneous_tissues) (= ?structure transverse_colon) (= ?structure urachal_cord) (= ?structure viscera)))
+          (probabilistic
+            0.922686 (and (done_structure_mobilized))
+            0.059528 (and (done_structure_mobilized) (status_description inflamed))
+            0.017786 (and (done_structure_mobilized) (status_description nonperforated))
+          )
+        )
+      )
+  )
+  (:action stump_treatment
+    :parameters (?treatment_type ?obs_contamination_type ?obs_extent ?obs_feature ?obs_location ?obs_pathology_type ?obs_severity ?obs_size_category ?obs_status_description ?obs_volume_category)
+    :precondition (and
+  (done_appendix_transected)
+  (done_appendix_base_secured)
+  (done_incision_made)
+  (done_mesoappendix_divided)
+  (done_port_placement)
+  (done_structure_mobilized)
+)
+    :effect
+      (and
+        (when (= ?treatment_type cautery)
+          (probabilistic
+            0.891386 (and (done_stump_treatment))
+            0.022472 (and (done_stump_treatment) (contamination_type purulent) (extent localized) (status_description perforated))
+            0.018727 (and (done_stump_treatment) (feature erythematous))
+            0.018727 (and (done_stump_treatment) (location tip) (size_category v__unknown_size_category_) (status_description perforated))
+            0.018727 (and (done_stump_treatment) (status_description inflamed))
+            0.014981 (and (done_stump_treatment) (contamination_type purulent) (extent diffuse) (status_description perforated))
+            0.014981 (and (done_stump_treatment) (status_description perforated))
+          )
+        )
+        (when (= ?treatment_type endoloop)
+          (probabilistic
+            0.5 (and (done_stump_treatment))
+            0.5 (and (done_stump_treatment) (status_description gangrenous))
+          )
+        )
+        (when (= ?treatment_type inversion)
+          (probabilistic
+            0.72973 (and (done_stump_treatment))
+            0.067568 (and (done_stump_treatment) (contamination_type purulent) (extent localized) (status_description perforated))
+            0.040541 (and (done_stump_treatment) (feature erythematous))
+            0.027027 (and (done_stump_treatment) (contamination_type purulent) (extent localized))
+            0.027027 (and (done_stump_treatment) (contamination_type purulent) (extent localized) (status_description gangrenous))
+            0.027027 (and (done_stump_treatment) (location periappendiceal) (size_category unknown_size_category) (status_description perforated))
+            0.027027 (and (done_stump_treatment) (location tip) (size_category unknown) (status_description perforated))
+            0.027027 (and (done_stump_treatment) (location tip) (size_category v__unknown_size_category_) (status_description perforated))
+            0.027027 (and (done_stump_treatment) (status_description inflamed))
+          )
+        )
+        (when (= ?treatment_type ligature)
+          (probabilistic
+            1 (and (done_stump_treatment))
+          )
+        )
+        (when (= ?treatment_type stapled)
+          (probabilistic
+            1 (and (done_stump_treatment))
+          )
+        )
+        (when (= ?treatment_type unknown_treatment_type)
+          (probabilistic
+            1 (and (done_stump_treatment))
+          )
+        )
+        (when (= ?treatment_type v__unknown_treatment_type_)
+          (probabilistic
+            1 (and (done_stump_treatment))
+          )
+        )
+        (when (not (or (= ?treatment_type cautery) (= ?treatment_type endoloop) (= ?treatment_type inversion) (= ?treatment_type ligature) (= ?treatment_type stapled) (= ?treatment_type unknown_treatment_type) (= ?treatment_type v__unknown_treatment_type_)))
+          (probabilistic
+            0.986871 (and (done_stump_treatment))
+            0.013129 (and (done_stump_treatment) (feature erythematous))
+          )
+        )
+      )
+  )
+  (:action vessel_controlled
+    :parameters (?vessel ?method ?obs_anatomical_location ?obs_approach_type ?obs_contamination_type ?obs_diagnosis_type ?obs_extent ?obs_extent_category ?obs_feature ?obs_location ?obs_pathology_type ?obs_severity ?obs_size_category ?obs_source ?obs_status_description)
+    :precondition
+  (and
+    (done_incision_made)
+    (done_port_placement)
+    (done_structure_mobilized)
+    (done_mesoappendix_divided)
+  )
+    :effect
+      (and
+        (when (and (= ?vessel adrenal_vein) (= ?method ligatures))
+          (probabilistic
+            1 (and (done_vessel_controlled))
+          )
+        )
+        (when (and (= ?vessel appendiceal_artery) (= ?method cautery))
+          (probabilistic
+            1 (and (done_vessel_controlled))
+          )
+        )
+        (when (and (= ?vessel appendiceal_artery) (= ?method clips))
+          (probabilistic
+            1 (and (done_vessel_controlled))
+          )
+        )
+        (when (and (= ?vessel appendiceal_artery) (= ?method electrocautery))
+          (probabilistic
+            0.988406 (and (done_vessel_controlled))
+            0.011594 (and (done_vessel_controlled) (feature erythematous))
+          )
+        )
+        (when (and (= ?vessel appendiceal_artery) (= ?method energy_device))
+          (probabilistic
+            0.6 (and (done_vessel_controlled))
+            0.4 (and (done_vessel_controlled) (severity minimal) (source staple_line))
+          )
+        )
+        (when (and (= ?vessel appendiceal_artery) (= ?method ligature))
+          (probabilistic
+            1 (and (done_vessel_controlled))
+          )
+        )
+        (when (and (= ?vessel appendiceal_artery) (= ?method ligatures))
+          (probabilistic
+            0.866667 (and (done_vessel_controlled))
+            0.133333 (and (done_vessel_controlled) (pathology_type metal_magnets))
+          )
+        )
+        (when (and (= ?vessel appendiceal_artery) (= ?method stapler))
+          (probabilistic
+            0.981308 (and (done_vessel_controlled))
+            0.018692 (and (done_vessel_controlled) (feature erythematous) (status_description nonperforated))
+          )
+        )
+        (when (and (= ?vessel appendiceal_artery) (= ?method ultrasonic))
+          (probabilistic
+            1 (and (done_vessel_controlled))
+          )
+        )
+        (when (and (= ?vessel bridging_vein) (= ?method ligatures))
+          (probabilistic
+            1 (and (done_vessel_controlled))
+          )
+        )
+        (when (and (= ?vessel crossing_vessel) (= ?method electrocautery))
+          (probabilistic
+            1 (and (done_vessel_controlled))
+          )
+        )
+        (when (and (= ?vessel cystic_artery) (= ?method ligatures))
+          (probabilistic
+            1 (and (done_vessel_controlled))
+          )
+        )
+        (when (and (= ?vessel cystic_duct) (= ?method ligatures))
+          (probabilistic
+            0.5 (and (done_vessel_controlled))
+            0.5 (and (done_vessel_controlled) (finding irregular_common_bile_duct) (modality cholangiogram))
+          )
+        )
+        (when (and (= ?vessel feeding_vessels) (= ?method vessiloops))
+          (probabilistic
+            1 (and (done_vessel_controlled))
+          )
+        )
+        (when (and (= ?vessel left_renal_vein) (= ?method vessiloops))
+          (probabilistic
+            1 (and (done_vessel_controlled))
+          )
+        )
+        (when (and (= ?vessel mesentery_arcade_vessels) (= ?method ligatures))
+          (probabilistic
+            1 (and (done_vessel_controlled))
+          )
+        )
+        (when (and (= ?vessel mesoappendix_vessels) (= ?method cautery))
+          (probabilistic
+            0.714286 (and (done_vessel_controlled))
+            0.285714 (and (done_vessel_controlled) (contamination_type serous) (extent localized) (pathology_type ovarian_pathology) (status_description inflamed))
+          )
+        )
+        (when (and (= ?vessel mesoappendix_vessels) (= ?method clamps))
+          (probabilistic
+            1 (and (done_vessel_controlled))
+          )
+        )
+        (when (and (= ?vessel mesoappendix_vessels) (= ?method clips))
+          (probabilistic
+            1 (and (done_vessel_controlled))
+          )
+        )
+        (when (and (= ?vessel mesoappendix_vessels) (= ?method electrocautery))
+          (probabilistic
+            0.988327 (and (done_vessel_controlled))
+            0.011673 (and (done_vessel_controlled) (location tip) (size_category v__unknown_size_category_) (status_description perforated))
+          )
+        )
+        (when (and (= ?vessel mesoappendix_vessels) (= ?method endoloop))
+          (probabilistic
+            1 (and (done_vessel_controlled))
+          )
+        )
+        (when (and (= ?vessel mesoappendix_vessels) (= ?method energy_device))
+          (probabilistic
+            0.888889 (and (done_vessel_controlled))
+            0.055556 (and (done_vessel_controlled) (location pelvic) (severity moderate) (status_description perforated))
+            0.055556 (and (done_vessel_controlled) (status_description gangrenous))
+          )
+        )
+        (when (and (= ?vessel mesoappendix_vessels) (= ?method hemostat))
+          (probabilistic
+            1 (and (done_vessel_controlled))
+          )
+        )
+        (when (and (= ?vessel mesoappendix_vessels) (= ?method ligasure))
+          (probabilistic
+            1 (and (done_vessel_controlled))
+          )
+        )
+        (when (and (= ?vessel mesoappendix_vessels) (= ?method ligature))
+          (probabilistic
+            0.6 (and (done_vessel_controlled))
+            0.4 (and (done_vessel_controlled) (status_description phlegmonous))
+          )
+        )
+        (when (and (= ?vessel mesoappendix_vessels) (= ?method ligatures))
+          (probabilistic
+            1 (and (done_vessel_controlled))
+          )
+        )
+        (when (and (= ?vessel mesoappendix_vessels) (= ?method stapler))
+          (probabilistic
+            1 (and (done_vessel_controlled))
+          )
+        )
+        (when (and (= ?vessel mesoappendix_vessels) (= ?method ultrasonic))
+          (probabilistic
+            1 (and (done_vessel_controlled))
+          )
+        )
+        (when (and (= ?vessel mesoappendix_vessels) (= ?method v__unknown_method_))
+          (probabilistic
+            1 (and (done_vessel_controlled))
+          )
+        )
+        (when (and (= ?vessel omental_vessels) (= ?method stapler))
+          (probabilistic
+            1 (and (done_vessel_controlled))
+          )
+        )
+        (when (and (= ?vessel staple_line) (= ?method clips))
+          (probabilistic
+            1 (and (done_vessel_controlled))
+          )
+        )
+        (when (and (= ?vessel umbilical_stalk) (= ?method clamp))
+          (probabilistic
+            1 (and (done_vessel_controlled))
+          )
+        )
+        (when (and (= ?vessel umbilical_stalk) (= ?method kocher_clamp))
+          (probabilistic
+            1 (and (done_vessel_controlled))
+          )
+        )
+        (when (and (= ?vessel umbilical_vein) (= ?method ligatures))
+          (probabilistic
+            0.5 (and (done_vessel_controlled))
+            0.5 (and (done_vessel_controlled) (contamination_type serous) (extent diffuse) (injury_type enterotomy) (location body) (size_category v__unknown_size_category_) (structure small_bowel))
+          )
+        )
+        (when (and (= ?vessel urachal_cord) (= ?method clips))
+          (probabilistic
+            1 (and (done_vessel_controlled))
+          )
+        )
+        (when (and (= ?vessel v__unknown_vessel_) (= ?method ligatures))
+          (probabilistic
+            1 (and (done_vessel_controlled))
+          )
+        )
+        (when (not (or (and (= ?vessel adrenal_vein) (= ?method ligatures)) (and (= ?vessel appendiceal_artery) (= ?method cautery)) (and (= ?vessel appendiceal_artery) (= ?method clips)) (and (= ?vessel appendiceal_artery) (= ?method electrocautery)) (and (= ?vessel appendiceal_artery) (= ?method energy_device)) (and (= ?vessel appendiceal_artery) (= ?method ligature)) (and (= ?vessel appendiceal_artery) (= ?method ligatures)) (and (= ?vessel appendiceal_artery) (= ?method stapler)) (and (= ?vessel appendiceal_artery) (= ?method ultrasonic)) (and (= ?vessel bridging_vein) (= ?method ligatures)) (and (= ?vessel crossing_vessel) (= ?method electrocautery)) (and (= ?vessel cystic_artery) (= ?method ligatures)) (and (= ?vessel cystic_duct) (= ?method ligatures)) (and (= ?vessel feeding_vessels) (= ?method vessiloops)) (and (= ?vessel left_renal_vein) (= ?method vessiloops)) (and (= ?vessel mesentery_arcade_vessels) (= ?method ligatures)) (and (= ?vessel mesoappendix_vessels) (= ?method cautery)) (and (= ?vessel mesoappendix_vessels) (= ?method clamps)) (and (= ?vessel mesoappendix_vessels) (= ?method clips)) (and (= ?vessel mesoappendix_vessels) (= ?method electrocautery)) (and (= ?vessel mesoappendix_vessels) (= ?method endoloop)) (and (= ?vessel mesoappendix_vessels) (= ?method energy_device)) (and (= ?vessel mesoappendix_vessels) (= ?method hemostat)) (and (= ?vessel mesoappendix_vessels) (= ?method ligasure)) (and (= ?vessel mesoappendix_vessels) (= ?method ligature)) (and (= ?vessel mesoappendix_vessels) (= ?method ligatures)) (and (= ?vessel mesoappendix_vessels) (= ?method stapler)) (and (= ?vessel mesoappendix_vessels) (= ?method ultrasonic)) (and (= ?vessel mesoappendix_vessels) (= ?method v__unknown_method_)) (and (= ?vessel omental_vessels) (= ?method stapler)) (and (= ?vessel staple_line) (= ?method clips)) (and (= ?vessel umbilical_stalk) (= ?method clamp)) (and (= ?vessel umbilical_stalk) (= ?method kocher_clamp)) (and (= ?vessel umbilical_vein) (= ?method ligatures)) (and (= ?vessel urachal_cord) (= ?method clips)) (and (= ?vessel v__unknown_vessel_) (= ?method ligatures))))
+          (probabilistic
+            1 (and (done_vessel_controlled))
+          )
+        )
+      )
+  )
+  (:action wound_closure
+    :parameters (?layer ?method ?obs_anatomical_location ?obs_complication_type ?obs_contamination_type ?obs_diagnosis_type ?obs_extent ?obs_extent_category ?obs_feature ?obs_finding ?obs_injury_type ?obs_location ?obs_modality ?obs_pathology_type ?obs_severity ?obs_source ?obs_structure ?obs_timing)
+    :precondition
+  (and
+    (at wound_closure)
+    (or (done_fascial_closure) (done_wound_closure))
+    (or
+      (and (contamination_type ?obs_contamination_type) (extent ?obs_extent))
+      (and (pathology_type ?obs_pathology_type))
+      (and (severity ?obs_severity) (source ?obs_source))
+      (and (location ?obs_location))
+      (and (extent_category ?obs_extent_category))
+      (and (feature ?obs_feature))
+      (and (diagnosis_type ?obs_diagnosis_type))
+      (and (anatomical_location ?obs_anatomical_location))
+      (and (injury_type ?obs_injury_type) (structure ?obs_structure))
+      (and (finding ?obs_finding) (modality ?obs_modality))
+      (and (complication_type ?obs_complication_type) (timing ?obs_timing))
+      (done_fascial_closure)
+    )
+  )
+    :effect
+      (and
+        (when (and (= ?layer deep) (= ?method suture))
+          (probabilistic
+            1 (and (done_wound_closure))
+          )
+        )
+        (when (and (= ?layer fascia) (= ?method suture))
+          (probabilistic
+            0.977011 (and (done_wound_closure))
+            0.022989 (and (done_wound_closure) (volume_category minimal))
+          )
+        )
+        (when (and (= ?layer skin) (= ?method steri_strips))
+          (probabilistic
+            0.938144 (and (done_wound_closure))
+            0.030928 (and (done_wound_closure) (volume_category minimal))
+            0.010309 (and (done_wound_closure) (duration_category standard))
+            0.010309 (and (done_wound_closure) (duration_category standard) (outcome_category routine))
+            0.010309 (and (done_wound_closure) (severity v__unknown_severity_) (source ethicon_stapler_site))
+          )
+        )
+        (when (and (= ?layer skin) (= ?method suture))
+          (probabilistic
+            0.961588 (and (done_wound_closure))
+            0.038412 (and (done_wound_closure) (volume_category minimal))
+          )
+        )
+        (when (and (= ?layer subcutaneous) (= ?method steri_strips))
+          (probabilistic
+            1 (and (done_wound_closure))
+          )
+        )
+        (when (and (= ?layer subcutaneous) (= ?method suture))
+          (probabilistic
+            0.95 (and (done_wound_closure))
+            0.05 (and (done_wound_closure) (volume_category minimal))
+          )
+        )
+        (when (not (or (and (= ?layer deep) (= ?method suture)) (and (= ?layer fascia) (= ?method suture)) (and (= ?layer skin) (= ?method steri_strips)) (and (= ?layer skin) (= ?method suture)) (and (= ?layer subcutaneous) (= ?method steri_strips)) (and (= ?layer subcutaneous) (= ?method suture))))
+          (probabilistic
+            0.961317 (and (done_wound_closure))
+            0.038683 (and (done_wound_closure) (volume_category minimal))
+          )
+        )
+      )
+  )
+  (:action wound_management
+    :parameters (?closure_type ?obs_complication_type ?obs_contamination_type ?obs_extent ?obs_extent_category ?obs_pathology_type ?obs_severity ?obs_source ?obs_timing)
+    :precondition
+  (and
+    (done_wound_closure)
+    (or
+      (and)
+      (and (contamination_type ?obs_contamination_type) (extent ?obs_extent))
+      (and (pathology_type ?obs_pathology_type))
+      (and (severity ?obs_severity) (source ?obs_source))
+      (and (extent_category ?obs_extent_category))
+      (and (complication_type ?obs_complication_type) (timing ?obs_timing))
+    )
+  )
+    :effect
+      (and
+        (when (= ?closure_type packed_open)
+          (probabilistic
+            1 (and (done_wound_management) (finished))
+          )
+        )
+        (when (= ?closure_type primary)
+          (probabilistic
+            0.575045 (and (done_wound_management) (finished))
+            0.406872 (and (done_wound_management) (volume_category minimal) (finished))
+            0.018083 (and (done_wound_management) (outcome_category routine) (finished))
+          )
+        )
+        (when (not (or (= ?closure_type packed_open) (= ?closure_type primary)))
+          (probabilistic
+            0.57554 (and (done_wound_management) (finished))
+            0.406475 (and (done_wound_management) (volume_category minimal) (finished))
+            0.017986 (and (done_wound_management) (outcome_category routine) (finished))
+          )
+        )
+      )
+  )
+
+(:action adhesiolysis_decision
+    :parameters (?decision ?reason ?obs_anatomical_location ?obs_feature ?obs_location ?obs_severity ?obs_source)
+    :precondition (and (anatomical_location ?obs_anatomical_location) (feature ?obs_feature) (location ?obs_location) (severity ?obs_severity) (source ?obs_source) (or (done_structure_mobilized)))
+    :effect
+      (and
+        (when (and (= ?decision deferred) (= ?reason risk_benefit))
+          (probabilistic
+            1 (and (done_adhesiolysis_decision))
+          )
+        )
+        (when (not (or (and (= ?decision deferred) (= ?reason risk_benefit))))
+          (probabilistic
+            1 (and (done_adhesiolysis_decision))
+          )
+        )
+      )
+  )
+
+(:action anastomosis_created
+    :parameters (?anastomosis_type ?technique ?obs_status_description)
+    :precondition (and (status_description ?obs_status_description) (or (done_anastomosis_created) (done_extended_resection_performed) (done_irrigation_performed) (done_specimen_sent) (done_vessel_controlled)))
+    :effect
+      (and
+        (when (and (= ?anastomosis_type end_to_end) (= ?technique hand_sewn))
+          (probabilistic
+            1 (and (done_anastomosis_created))
+          )
+        )
+        (when (and (= ?anastomosis_type end_to_end) (= ?technique stapled))
+          (probabilistic
+            1 (and (done_anastomosis_created))
+          )
+        )
+        (when (and (= ?anastomosis_type ileocolic) (= ?technique stapled))
+          (probabilistic
+            1 (and (done_anastomosis_created))
+          )
+        )
+        (when (and (= ?anastomosis_type portoenterostomy) (= ?technique hand_sewn))
+          (probabilistic
+            1 (and (done_anastomosis_created))
+          )
+        )
+        (when (and (= ?anastomosis_type roux_en_y) (= ?technique hand_sewn))
+          (probabilistic
+            1 (and (done_anastomosis_created))
+          )
+        )
+        (when (and (= ?anastomosis_type side_to_side) (= ?technique stapled))
+          (probabilistic
+            1 (and (done_anastomosis_created))
+          )
+        )
+        (when (not (or (and (= ?anastomosis_type end_to_end) (= ?technique hand_sewn)) (and (= ?anastomosis_type end_to_end) (= ?technique stapled)) (and (= ?anastomosis_type ileocolic) (= ?technique stapled)) (and (= ?anastomosis_type portoenterostomy) (= ?technique hand_sewn)) (and (= ?anastomosis_type roux_en_y) (= ?technique hand_sewn)) (and (= ?anastomosis_type side_to_side) (= ?technique stapled))))
+          (probabilistic
+            1 (and (done_anastomosis_created))
+          )
+        )
+      )
+  )
+
+(:action conversion_occurred
+    :parameters (?reason ?obs_approach_type ?obs_location ?obs_severity)
+    :precondition (and (or (and (location ?obs_location) (severity ?obs_severity)) (and (approach_type ?obs_approach_type))) (or (done_incision_made) (done_port_placement) (done_structure_mobilized)))
+    :effect
+      (and
+        (when (= ?reason adhesions)
+          (probabilistic
+            0.5 (and (done_conversion_occurred))
+            0.25 (and (done_conversion_occurred) (location generalized) (severity dense))
+            0.25 (and (done_conversion_occurred) (location generalized) (severity dense) (status_description inflamed))
+          )
+        )
+        (when (= ?reason perforation)
+          (probabilistic
+            1 (and (done_conversion_occurred))
+          )
+        )
+        (when (= ?reason poor_visualization)
+          (probabilistic
+            0.777778 (and (done_conversion_occurred))
+            0.222222 (and (done_conversion_occurred) (feature inflamed) (surgery_type hydrocelectomy) (timeframe remote))
+          )
+        )
+        (when (= ?reason unable_to_place_port)
+          (probabilistic
+            1 (and (done_conversion_occurred))
+          )
+        )
+        (when (= ?reason v__unknown_reason_)
+          (probabilistic
+            1 (and (done_conversion_occurred))
+          )
+        )
+        (when (not (or (= ?reason adhesions) (= ?reason perforation) (= ?reason poor_visualization) (= ?reason unable_to_place_port) (= ?reason v__unknown_reason_)))
+          (probabilistic
+            0.684211 (and (done_conversion_occurred))
+            0.105263 (and (done_conversion_occurred) (feature inflamed) (surgery_type hydrocelectomy) (timeframe remote))
+            0.105263 (and (done_conversion_occurred) (location generalized) (severity dense))
+            0.105263 (and (done_conversion_occurred) (location generalized) (severity dense) (status_description inflamed))
+          )
+        )
+      )
+  )
+
+(:action drain_placed
+    :parameters (?drain_type ?location ?obs_contamination_type ?obs_extent ?obs_location ?obs_severity ?obs_size_category)
+    :precondition
+  (and
+    (or
+      (done_debridement_performed)
+      (done_hemostasis_achieved)
+      (done_irrigation_performed)
+      (done_specimen_retrieval)
+      (done_specimen_sent)
+      (done_stapler_used)
+      (done_wound_closure)
+      (done_wound_management)
+    )
+  )
+    :effect
+      (and
+        (when (and (= ?drain_type blake) (= ?location pelvis))
+          (probabilistic
+            1 (and (done_drain_placed))
+          )
+        )
+        (when (and (= ?drain_type jackson_pratt) (= ?location pelvic))
+          (probabilistic
+            1 (and (done_drain_placed))
+          )
+        )
+        (when (and (= ?drain_type jackson_pratt) (= ?location pelvis))
+          (probabilistic
+            1 (and (done_drain_placed))
+          )
+        )
+        (when (and (= ?drain_type jackson_pratt) (= ?location rlq))
+          (probabilistic
+            0.913043 (and (done_drain_placed))
+            0.086957 (and (done_drain_placed) (contamination_type purulent) (extent localized))
+          )
+        )
+        (when (and (= ?drain_type jackson_pratt) (= ?location v__unknown_location_))
+          (probabilistic
+            1 (and (done_drain_placed))
+          )
+        )
+        (when (and (= ?drain_type penrose) (= ?location abscess_cavity))
+          (probabilistic
+            1 (and (done_drain_placed))
+          )
+        )
+        (when (and (= ?drain_type suction) (= ?location pelvis))
+          (probabilistic
+            1 (and (done_drain_placed))
+          )
+        )
+        (when (and (= ?drain_type unknown) (= ?location periappendiceal))
+          (probabilistic
+            1 (and (done_drain_placed))
+          )
+        )
+        (when (and (= ?drain_type unknown) (= ?location wound))
+          (probabilistic
+            1 (and (done_drain_placed))
+          )
+        )
+        (when (and (= ?drain_type v__unknown_drain_type_) (= ?location v__unknown_location_))
+          (probabilistic
+            1 (and (done_drain_placed))
+          )
+        )
+        (when (not (or (and (= ?drain_type blake) (= ?location pelvis)) (and (= ?drain_type jackson_pratt) (= ?location pelvic)) (and (= ?drain_type jackson_pratt) (= ?location pelvis)) (and (= ?drain_type jackson_pratt) (= ?location rlq)) (and (= ?drain_type jackson_pratt) (= ?location v__unknown_location_)) (and (= ?drain_type penrose) (= ?location abscess_cavity)) (and (= ?drain_type suction) (= ?location pelvis)) (and (= ?drain_type unknown) (= ?location periappendiceal)) (and (= ?drain_type unknown) (= ?location wound)) (and (= ?drain_type v__unknown_drain_type_) (= ?location v__unknown_location_))))
+          (probabilistic
+            0.959184 (and (done_drain_placed))
+            0.040816 (and (done_drain_placed) (contamination_type purulent) (extent localized))
+          )
+        )
+      )
+  )
+
+(:action extended_resection_performed
+    :parameters (?resection_type ?reason ?obs_location ?obs_pathology_type ?obs_severity)
+    :precondition (and (or (and (location ?obs_location) (severity ?obs_severity)) (and (pathology_type ?obs_pathology_type))) (or (done_appendix_removed) (done_incision_made) (done_structure_mobilized) (done_vessel_controlled)))
+    :effect
+      (and
+        (when (and (= ?resection_type bowel_resection) (= ?reason neoplasm_concern))
+          (probabilistic
+            1 (and (done_extended_resection_performed))
+          )
+        )
+        (when (and (= ?resection_type bowel_resection) (= ?reason perforation))
+          (probabilistic
+            1 (and (done_extended_resection_performed))
+          )
+        )
+        (when (and (= ?resection_type ileal_cecectomy) (= ?reason unable_to_isolate_appendix))
+          (probabilistic
+            1 (and (done_extended_resection_performed))
+          )
+        )
+        (when (and (= ?resection_type partial_cecectomy) (= ?reason fistula_tract))
+          (probabilistic
+            1 (and (done_extended_resection_performed))
+          )
+        )
+        (when (not (or (and (= ?resection_type bowel_resection) (= ?reason neoplasm_concern)) (and (= ?resection_type bowel_resection) (= ?reason perforation)) (and (= ?resection_type ileal_cecectomy) (= ?reason unable_to_isolate_appendix)) (and (= ?resection_type partial_cecectomy) (= ?reason fistula_tract))))
+          (probabilistic
+            1 (and (done_extended_resection_performed))
+          )
+        )
+      )
+  )
+
+(:action postop_intervention_required
+    :parameters (?intervention_type)
+    :effect
+      (and (done_postop_intervention_required))
+  )
+)
