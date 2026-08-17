@@ -1,0 +1,342 @@
+{
+
+    "patient_age": {
+        "age_range": ["pediatric", "adolescent", "adult", "elderly"]
+    },
+
+    "presenting_symptom": {
+        "symptom": ["abdominal_pain", "nausea", "vomiting", "fever", "anorexia"]
+    },
+
+    "symptom_duration": {
+        "duration_category": ["acute", "subacute", "chronic"]
+    },
+
+    "vital_sign_abnormal": {
+        "vital_type": ["temperature", "heart_rate", "blood_pressure", "respiratory_rate"],
+        "severity": ["mild", "moderate", "severe"]
+    },
+
+    "physical_exam_finding": {
+        "finding_type": ["tenderness", "rebound", "guarding", "rigidity", "mass"],
+        "location": ["RLQ", "periumbilical", "diffuse", "McBurney_point"]
+    },
+
+    "diagnostic_sign_present": {
+        "sign_name": ["Rovsing", "psoas", "obturator", "rebound_tenderness"]
+    },
+
+    "prior_surgery": {
+        "surgery_type": ["abdominal", "laparotomy", "laparoscopy"],
+        "timeframe": ["recent", "remote", "unknown"]
+    },
+
+
+    "lab_result": {
+        "test_type": ["WBC", "CRP", "neutrophils", "urinalysis"],
+        "result_category": ["normal", "elevated", "decreased"]
+    },
+
+    "imaging_performed": {
+        "modality": ["ultrasound", "CT", "MRI", "X-ray"],
+        "finding": ["appendicitis_confirmed", "normal", "inconclusive", "perforation", "abscess"]
+    },
+
+    "imaging_measurement": {
+        "parameter": ["appendix_diameter", "wall_thickness", "fluid_collection"],
+        "value_category": ["normal", "mildly_increased", "markedly_increased"]
+    },
+
+    "diagnosis": {
+        "diagnosis_type": [
+            "acute_appendicitis",
+            "perforated_appendicitis",
+            "appendiceal_abscess",
+            "gangrenous_appendicitis",
+            "normal"
+        ]
+    },
+
+    "postop_diagnosis": {
+        "diagnosis_type": [
+            "acute_appendicitis",
+            "perforated_appendicitis",
+            "appendiceal_abscess",
+            "gangrenous_appendicitis",
+            "normal"
+        ]
+    },
+
+    "risk_assessment": {
+        "risk_category": ["ASA_I", "ASA_II", "ASA_III", "ASA_IV"]
+    },
+
+    "comorbidity_present": {
+        "condition": ["diabetes", "obesity", "pregnancy", "immunosuppression"]
+    },
+
+    "antibiotic_administered": {
+        "timing": ["preoperative", "intraoperative", "postoperative"],
+        "antibiotic_class": ["broad_spectrum", "specific_organism_targeted"]
+    },
+
+
+
+    "surgical_approach": {
+        "approach_type": ["laparoscopic", "open", "converted", "robotic"]
+    },
+
+    "conversion_occurred": {
+        "reason": [
+            "adhesions",
+            "perforation",
+            "bleeding",
+            "poor_visualization",
+            "equipment_failure",
+            "unable_to_place_port"
+        ]
+    },
+
+    "incision_made": {
+        "incision_type": ["port", "McBurney", "midline", "Lanz", "transverse"],
+        "location": ["umbilicus", "RLQ", "suprapubic"]
+    },
+
+    "port_placement": {
+        "port_size": ["5mm", "10mm", "12mm"],
+        "location": ["umbilical", "suprapubic", "RLQ", "LLQ"]
+    },
+
+
+    "appendix_status": {
+        "status_description": [
+            "normal",
+            "inflamed",
+            "gangrenous",
+            "perforated",
+            "necrotic",
+            "phlegmonous"
+        ]
+    },
+
+    "appendix_appearance": {
+        "feature": ["erythematous", "edematous", "friable", "covered_fibrin", "purulent"]
+    },
+
+    "appendix_measurement": {
+        "dimension": ["length", "diameter", "base_diameter"],
+        "value_category": ["normal", "enlarged", "markedly_enlarged"]
+    },
+
+    "appendix_position": {
+        "anatomical_location": [
+            "retrocecal",
+            "pelvic",
+            "subcecal",
+            "preileal",
+            "postileal"
+        ]
+    },
+
+    "appendix_location_confirmed": {
+        "location": ["retrocecal", "pelvic", "subcecal", "preileal", "postileal"],
+        "certainty": ["confirmed", "presumed", "unable_to_determine"]
+    },
+
+    "perforation_detected": {
+        "location": ["tip", "body", "base"],
+        "size_category": ["small", "moderate", "large"]
+    },
+
+
+
+    "contamination_present": {
+        "contamination_type": ["purulent", "fecal", "serous"],
+        "extent": ["localized", "diffuse", "abscess_formation"]
+    },
+
+    "abscess_identified": {
+        "location": ["periappendiceal", "pelvic", "interloop", "subhepatic"],
+        "size_category": ["small", "moderate", "large"]
+    },
+
+    "adhesions_encountered": {
+        "severity": ["mild", "moderate", "dense"],
+        "location": ["omental", "bowel", "pelvic", "generalized"]
+    },
+
+    "inflammation_extent": {
+        "extent_category": ["localized", "regional", "diffuse_peritonitis"]
+    },
+
+    "associated_pathology": {
+        "pathology_type": ["fecalith", "tumor", "Meckel_diverticulum", "ovarian_pathology"]
+    },
+
+    "internal_hernia_found": {
+        "location": ["omental", "bowel_loop", "mesenteric"]
+    },
+
+    "alternative_diagnosis_considered": {
+        "diagnosis_type": ["neoplasm", "abscess", "inflammatory_mass", "other_pathology"]
+    },
+
+    "bleeding_occurred": {
+        "source": ["mesoappendix", "appendiceal_artery", "vessel_tear", "diffuse"],
+        "severity": ["minimal", "moderate", "significant"]
+    },
+
+    "bowel_injury": {
+        "structure": ["cecum", "small_bowel", "colon"],
+        "injury_type": ["serosal_tear", "enterotomy", "thermal_injury"]
+    },
+
+
+
+    "structure_mobilized": {
+        "structure": ["appendix", "cecum", "omentum", "small_bowel"]
+    },
+
+    "adhesiolysis_performed": {
+        "extent": ["limited", "moderate", "extensive"]
+    },
+
+    "adhesiolysis_decision": {
+        "decision": ["performed", "deferred", "partial"],
+        "reason": ["chronicity", "risk_benefit", "not_affecting_procedure"]
+    },
+
+    "mesoappendix_divided": {
+        "method": ["electrocautery", "ultrasonic", "clips", "ligatures", "stapler"]
+    },
+
+    "vessel_controlled": {
+        "vessel": ["appendiceal_artery", "mesoappendix_vessels"],
+        "method": ["clips", "ligatures", "cautery", "stapler", "energy_device"]
+    },
+
+
+
+    "appendix_base_secured": {
+        "method": ["endoloop", "stapler", "purse_string", "ligature"]
+    },
+
+    "appendix_transected": {
+        "method": ["scissors", "scalpel", "stapler", "electrocautery"]
+    },
+
+    "stump_treatment": {
+        "treatment_type": ["inversion", "cautery", "stapled", "none"]
+    },
+
+    "appendix_removed": {
+        "method": ["through_port", "trocar", "bag", "enlarged_incision"]
+    },
+
+    "specimen_retrieval": {
+        "technique": ["direct", "endobag", "wound_protector"],
+        "bag_used": ["yes", "no"]
+    },
+
+    "extended_resection_performed": {
+        "resection_type": [
+            "ileal_cecectomy",
+            "right_hemicolectomy",
+            "partial_colectomy",
+            "bowel_resection"
+        ],
+        "reason": [
+            "unable_to_isolate_appendix",
+            "neoplasm_concern",
+            "extensive_inflammation",
+            "ischemia"
+        ]
+    },
+
+    "stapler_used": {
+        "stapler_type": ["GIA", "TA", "linear_cutter", "circular"],
+        "purpose": ["bowel_division", "anastomosis", "closure"]
+    },
+
+    "anastomosis_created": {
+        "anastomosis_type": [
+            "ileocolic",
+            "ileoileal",
+            "colocolic",
+            "side_to_side",
+            "end_to_end"
+        ],
+        "technique": ["stapled", "hand_sewn", "combined"]
+    },
+
+
+    "irrigation_performed": {
+        "solution": ["saline", "antibiotic_solution"],
+        "volume_category": ["minimal", "moderate", "copious"]
+    },
+
+    "debridement_performed": {
+        "extent": ["limited", "moderate", "extensive"]
+    },
+
+    "hemostasis_achieved": {
+        "method": ["cautery", "pressure", "clips", "suture", "packing"]
+    },
+
+    "drain_placed": {
+        "drain_type": ["Jackson-Pratt", "Penrose", "Blake", "suction"],
+        "location": ["RLQ", "pelvis", "periappendiceal"]
+    },
+
+
+    "fascial_closure": {
+        "technique": ["suture", "none_required"]
+    },
+
+    "wound_closure": {
+        "layer": ["skin", "subcutaneous", "fascia"],
+        "method": ["suture", "staples", "glue", "steri_strips"]
+    },
+
+    "wound_management": {
+        "closure_type": ["primary", "delayed_primary", "packed_open", "negative_pressure"]
+    },
+
+    "specimen_sent": {
+        "destination": ["pathology", "microbiology", "both"]
+    },
+
+    "estimated_blood_loss": {
+        "volume_category": ["minimal", "moderate", "significant"]
+    },
+
+    "operative_duration": {
+        "duration_category": ["short", "standard", "prolonged"]
+    },
+
+    "postop_complication": {
+        "complication_type": ["infection", "ileus", "bleeding", "abscess", "wound_dehiscence"],
+        "timing": ["immediate", "early", "late"]
+    },
+
+    "postop_intervention_required": {
+        "intervention_type": [
+            "antibiotics_extended",
+            "drainage",
+            "reoperation",
+            "ICU_admission"
+        ]
+    },
+
+    "discharge_outcome": {
+        "outcome_category": ["routine", "delayed", "transfer", "readmission"]
+    },
+
+    "finding_led_to_action": {},
+
+    "complication_required_action": {},
+
+    "temporal_sequence": {
+        "relation": ["before", "after", "during", "caused_by"]
+    }
+}

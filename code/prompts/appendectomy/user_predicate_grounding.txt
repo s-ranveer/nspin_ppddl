@@ -1,0 +1,12 @@
+## Text:
+{operation_note}
+
+## Patient ID:
+{patient_id}
+
+## Predicate Templates:
+{predicate_templates}
+
+Output the predicates with each predicate on a new line.
+Try to keep the output other than the final predicate outputs to a minimum.
+## Output:

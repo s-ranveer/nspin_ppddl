@@ -1,0 +1,11 @@
+PREDICATE TEMPLATES:
+{predicate_templates}
+
+---
+
+PARTIAL PREDICATE SEQUENCE:
+{predicate_sequence}
+
+---
+
+OUTPUT:

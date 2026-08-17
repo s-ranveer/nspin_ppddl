@@ -1,0 +1,225 @@
+## PATIENT & PRE-OPERATIVE OBSERVATIONS
+
+patient_age(patient_id, age_range)
+# Documents patient age category: pediatric, adolescent, adult, elderly
+
+presenting_symptom(patient_id, symptom)
+# Records chief complaint or presenting symptom: abdominal_pain, nausea, vomiting, fever, anorexia
+
+symptom_duration(patient_id, duration_category)
+# Captures duration of symptoms: acute (<24h), subacute (1-3 days), chronic (>3 days)
+
+vital_sign_abnormal(patient_id, vital_type, severity)
+# Documents abnormal vital signs (temperature, heart_rate, blood_pressure, respiratory_rate) with severity: mild, moderate, severe
+
+physical_exam_finding(patient_id, finding_type, location)
+# Records physical examination findings (tenderness, rebound, guarding, rigidity, mass) at specific location (RLQ, periumbilical, diffuse, McBurney_point)
+
+diagnostic_sign_present(patient_id, sign_name)
+# Documents presence of specific clinical signs: Rovsing, psoas, obturator, rebound_tenderness
+
+prior_surgery(patient_id, surgery_type, timeframe)
+# Records previous surgical history (abdominal, laparotomy, laparoscopy) with timeframe: recent, remote, unknown
+
+## DIAGNOSTIC WORKUP
+
+lab_result(patient_id, test_type, result_category)
+# Documents laboratory test results (WBC, CRP, neutrophils, urinalysis) as: normal, elevated, decreased
+
+imaging_performed(patient_id, modality, finding)
+# Records imaging studies (ultrasound, CT, MRI, X-ray) with findings: appendicitis_confirmed, normal, inconclusive, perforation, abscess
+
+imaging_measurement(imaging_id, parameter, value_category)
+# Captures specific imaging measurements (appendix_diameter, wall_thickness, fluid_collection) as: normal, mildly_increased, markedly_increased
+
+## PRE-OPERATIVE ASSESSMENT
+
+diagnosis(patient_id, diagnosis_type)
+# Documents pre-operative diagnosis: acute_appendicitis, perforated_appendicitis, appendiceal_abscess, gangrenous_appendicitis, normal
+
+postop_diagnosis(patient_id, diagnosis_type)
+# Documents post-operative diagnosis after surgical findings
+
+risk_assessment(patient_id, risk_category)
+# Records ASA classification: ASA_I, ASA_II, ASA_III, ASA_IV
+
+comorbidity_present(patient_id, condition)
+# Documents relevant comorbidities: diabetes, obesity, pregnancy, immunosuppression
+
+antibiotic_administered(patient_id, timing, antibiotic_class)
+# Records antibiotic administration (preoperative, intraoperative, postoperative) with class: broad_spectrum, specific_organism_targeted
+
+## OPERATIVE DETAILS - APPROACH & ACCESS
+
+surgical_approach(operation_id, approach_type)
+# Documents primary surgical approach: laparoscopic, open, converted, robotic
+
+conversion_occurred(operation_id, reason)
+# Records reason for conversion to open: adhesions, perforation, bleeding, poor_visualization, equipment_failure, unable_to_place_port
+
+incision_made(operation_id, incision_type, location)
+# Documents incision type (port, McBurney, midline, Lanz, transverse) and location (umbilicus, RLQ, suprapubic)
+
+port_placement(operation_id, port_size, location)
+# Records trocar placement (5mm, 10mm, 12mm) at specific locations (umbilical, suprapubic, RLQ, LLQ)
+
+
+## INTRAOPERATIVE FINDINGS - APPENDIX
+
+appendix_status(operation_id, status_description)
+# Describes overall appendix condition: normal, inflamed, gangrenous, perforated, necrotic, phlegmonous
+
+appendix_appearance(operation_id, feature)
+# Documents specific visual features: erythematous, edematous, friable, covered_fibrin, purulent
+
+appendix_measurement(operation_id, dimension, value_category)
+# Records appendix measurements (length, diameter, base_diameter) as: normal, enlarged, markedly_enlarged
+
+appendix_position(operation_id, anatomical_location)
+# Documents anatomical position: retrocecal, pelvic, subcecal, preileal, postileal
+
+appendix_location_confirmed(operation_id, location, certainty)
+# Records certainty of appendix location: confirmed, presumed, unable_to_determine
+
+perforation_detected(operation_id, location, size_category)
+# Documents perforation at specific location (tip, body, base) with size: small, moderate, large
+
+
+## INTRAOPERATIVE FINDINGS - COMPLICATIONS & PATHOLOGY
+
+contamination_present(operation_id, contamination_type, extent)
+# Records contamination type (purulent, fecal, serous) and extent: localized, diffuse, abscess_formation
+
+abscess_identified(operation_id, location, size_category)
+# Documents abscess location (periappendiceal, pelvic, interloop, subhepatic) with size: small, moderate, large
+
+adhesions_encountered(operation_id, severity, location)
+# Records adhesion severity (mild, moderate, dense) and location: omental, bowel, pelvic, generalized
+
+inflammation_extent(operation_id, extent_category)
+# Describes extent of inflammation: localized, regional, diffuse_peritonitis
+
+associated_pathology(operation_id, pathology_type)
+# Documents additional findings: fecalith, tumor, Meckel_diverticulum, ovarian_pathology
+
+internal_hernia_found(operation_id, location)
+# Records presence of internal hernia: omental, bowel_loop, mesenteric
+
+alternative_diagnosis_considered(operation_id, diagnosis_type)
+# Documents alternative diagnoses considered: neoplasm, abscess, inflammatory_mass, other_pathology
+
+bleeding_occurred(operation_id, source, severity)
+# Records bleeding source (mesoappendix, appendiceal_artery, vessel_tear, diffuse) with severity: minimal, moderate, significant
+
+bowel_injury(operation_id, structure, injury_type)
+# Documents injury to bowel (cecum, small_bowel, colon) as: serosal_tear, enterotomy, thermal_injury
+
+
+## OPERATIVE ACTIONS - DISSECTION & MOBILIZATION
+
+structure_mobilized(operation_id, structure)
+# Records mobilization of structures: appendix, cecum, omentum, small_bowel
+
+adhesiolysis_performed(operation_id, extent)
+# Documents extent of adhesion lysis: limited, moderate, extensive
+
+adhesiolysis_decision(operation_id, decision, reason)
+# Records decision about adhesion management (performed, deferred, partial) with reason: chronicity, risk_benefit, not_affecting_procedure
+
+mesoappendix_divided(operation_id, method)
+# Documents method of mesoappendix division: electrocautery, ultrasonic, clips, ligatures, stapler
+
+vessel_controlled(operation_id, vessel, method)
+# Records vessel control (appendiceal_artery, mesoappendix_vessels) by method: clips, ligatures, cautery, stapler, energy_device
+
+
+## OPERATIVE ACTIONS - RESECTION
+
+
+appendix_base_secured(operation_id, method)
+# Documents base control method: endoloop, stapler, purse_string, ligature
+
+appendix_transected(operation_id, method)
+# Records transection method: scissors, scalpel, stapler, electrocautery
+
+stump_treatment(operation_id, treatment_type)
+# Documents stump management: inversion, cautery, stapled, none
+
+appendix_removed(operation_id, method)
+# Records removal method: through_port, trocar, bag, enlarged_incision
+
+specimen_retrieval(operation_id, technique, bag_used)
+# Documents retrieval technique (direct, endobag, wound_protector) and bag usage: yes, no
+
+extended_resection_performed(operation_id, resection_type, reason)
+# Records extended resection (ileal_cecectomy, right_hemicolectomy, partial_colectomy, bowel_resection) with reason: unable_to_isolate_appendix, neoplasm_concern, extensive_inflammation, ischemia
+
+stapler_used(operation_id, stapler_type, purpose)
+# Documents stapler usage (GIA, TA, linear_cutter, circular) for specific purpose: bowel_division, anastomosis, closure
+
+anastomosis_created(operation_id, anastomosis_type, technique)
+# Records anastomosis type (ileocolic, ileoileal, colocolic, side_to_side, end_to_end) with technique: stapled, hand_sewn, combined
+
+
+## OPERATIVE ACTIONS - INTERVENTION
+
+
+irrigation_performed(operation_id, solution, volume_category)
+# Documents irrigation solution (saline, antibiotic_solution) with volume: minimal, moderate, copious
+
+debridement_performed(operation_id, extent)
+# Records debridement extent: limited, moderate, extensive
+
+hemostasis_achieved(operation_id, method)
+# Documents hemostasis method: cautery, pressure, clips, suture, packing
+
+drain_placed(operation_id, drain_type, location)
+# Records drain placement (Jackson-Pratt, Penrose, Blake, suction) at location: RLQ, pelvis, periappendiceal
+
+
+## CLOSURE & IMMEDIATE POST-OPERATIVE
+
+
+fascial_closure(operation_id, technique)
+# Documents fascial closure: suture, none_required
+
+wound_closure(operation_id, layer, method)
+# Records closure of specific layer (skin, subcutaneous, fascia) by method: suture, staples, glue, steri_strips
+
+wound_management(operation_id, closure_type)
+# Documents wound management strategy: primary, delayed_primary, packed_open, negative_pressure
+
+specimen_sent(operation_id, destination)
+# Records specimen destination: pathology, microbiology, both
+
+estimated_blood_loss(operation_id, volume_category)
+# Documents blood loss: minimal, moderate, significant
+
+operative_duration(operation_id, duration_category)
+# Records operative time: short (<30min), standard (30-60min), prolonged (>60min)
+
+
+## POST-OPERATIVE COURSE
+
+
+postop_complication(patient_id, complication_type, timing)
+# Documents complications (infection, ileus, bleeding, abscess, wound_dehiscence) with timing: immediate, early (<7days), late (>7days)
+
+postop_intervention_required(patient_id, intervention_type)
+# Records required interventions: antibiotics_extended, drainage, reoperation, ICU_admission
+
+discharge_outcome(patient_id, outcome_category)
+# Documents discharge status: routine, delayed, transfer, readmission
+
+
+## TEMPORAL & CONTEXTUAL RELATIONSHIPS
+
+
+finding_led_to_action(finding_id, action_id)
+# Links intraoperative findings to surgical decisions and actions
+
+complication_required_action(complication_id, action_id)
+# Links complications to specific interventions performed
+
+temporal_sequence(event1_id, event2_id, relation)
+# Captures temporal relationships between events: before, after, during, caused_by
